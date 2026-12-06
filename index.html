@@ -1750,6 +1750,126 @@
         #sig-card .field { max-width: 700px; }
       }
 
+      /* ============================================================
+         DRIVER SETTINGS (Juan) + GUIDED AUDIO MODE (Dec 6)
+         Per-driver reading assistance + predetermined language,
+         set by Juan in the Vehicle & Equipment section. Only a
+         marked driver gets the guided portal; everyone else sees
+         the normal portal exactly as before. */
+      .driver-settings {
+        border: 1.5px solid var(--gold-line);
+        background: var(--gold-soft);
+        border-radius: 12px;
+        padding: 12px 14px;
+        margin-bottom: 14px;
+      }
+      .driver-settings h3 {
+        font-size: 13px; text-transform: uppercase; letter-spacing: 0.07em;
+        color: var(--heading); margin: 0 0 4px; font-weight: 700;
+        font-family: var(--condensed);
+      }
+      .driver-settings .ds-note { font-size: 13.5px; color: var(--ink-soft); margin: 0 0 10px; }
+      .ds-row {
+        display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+        padding: 9px 0; border-top: 1px solid var(--line);
+      }
+      .ds-row:first-of-type { border-top: 0; }
+      .ds-name { font-size: 15.5px; font-weight: 700; flex: 1 1 130px; min-width: 120px; }
+      .ds-assist { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; cursor: pointer; }
+      .ds-switch { position: relative; width: 52px; height: 30px; flex: 0 0 auto; display: inline-block; }
+      /* The input itself is the visible switch (same pattern as
+         the checklist checkboxes): a pill track with a knob, so
+         the control is directly visible and tappable. */
+      .ds-switch input {
+        appearance: none; -webkit-appearance: none;
+        display: block; position: relative;
+        width: 52px; height: 30px; margin: 0; cursor: pointer;
+        border-radius: 99px;
+        background: var(--surface-2); border: 1.5px solid var(--line);
+        transition: background 0.15s ease;
+      }
+      .ds-switch input::after {
+        content: ""; position: absolute; top: 3px; left: 3px;
+        width: 22px; height: 22px; border-radius: 50%;
+        background: var(--surface); border: 1.5px solid var(--line);
+        transition: left 0.15s ease;
+      }
+      .ds-switch input:checked { background: var(--ok); border-color: var(--ok); }
+      .ds-switch input:checked::after { left: 25px; }
+      .ds-switch input:disabled { opacity: 0.6; cursor: default; }
+      .ds-switch input:focus-visible { box-shadow: 0 0 0 3px var(--accent-soft); outline: none; }
+      select.ds-lang {
+        font: inherit; font-size: 14.5px; font-weight: 700;
+        color: var(--ink); background: var(--surface);
+        border: 1.5px solid var(--line); border-radius: 10px;
+        padding: 8px 10px; min-height: 44px; cursor: pointer;
+      }
+      .ds-badge {
+        font-size: 12px; font-weight: 800; letter-spacing: 0.03em;
+        color: var(--gold-ink); background: var(--surface);
+        border: 1px solid var(--gold-line); border-radius: 99px; padding: 2px 9px;
+      }
+      .ds-badge[hidden] { display: none; }
+
+      /* Guided audio mode (Driver Portal): a sticky control bar
+         plus step highlighting. Only rendered for drivers Juan
+         marked for reading assistance. */
+      .dp-guided-bar {
+        position: sticky; top: 0; z-index: 5;
+        background: var(--navy); color: #ffffff;
+        border-radius: 14px; padding: 14px;
+        margin-bottom: 14px;
+        box-shadow: 0 6px 20px rgba(22, 40, 60, 0.35);
+      }
+      .dp-guided-bar[hidden] { display: none; }
+      .dp-guided-step {
+        font-size: 13px; font-weight: 800; letter-spacing: 0.06em;
+        text-transform: uppercase; color: var(--gold); margin: 0 0 4px;
+      }
+      .dp-guided-text { font-size: 19px; font-weight: 700; line-height: 1.35; margin: 0 0 12px; }
+      .dp-guided-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+      .dp-guided-btns .btn { flex: 1 1 auto; min-height: 54px; font-size: 16px; }
+      .dp-guided-btns .btn[hidden] { display: none; }
+      .btn-g-listen { background: var(--gold); color: var(--gold-ink); border: 1.5px solid var(--gold-line); display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+      .btn-g-ok { background: var(--ok); color: #ffffff; }
+      .btn-g-problem { background: var(--danger); color: #ffffff; }
+      .btn-g-nav { background: rgba(255,255,255,0.14); color: #ffffff; border: 1.5px solid rgba(255,255,255,0.45); }
+      .guided-current {
+        outline: 4px solid var(--gold-line) !important;
+        outline-offset: 3px;
+        box-shadow: 0 0 0 6px var(--gold-soft), 0 10px 28px rgba(22, 40, 60, 0.22) !important;
+        border-radius: 12px;
+        background: var(--gold-soft) !important;
+      }
+      li.guided-current { padding-left: 8px; padding-right: 8px; }
+      .guided-locked { opacity: 0.38; pointer-events: none; }
+      .guided-done { opacity: 0.75; }
+      /* Text-size control row inside the guided bar (highlight
+         and audio modes): A- / A+ step the portal text through
+         three sizes, for drivers who have a hard time seeing. */
+      .dp-guided-ts { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+      .dp-guided-ts-label { font-size: 13px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: var(--gold); flex: 1; }
+      .dp-ts-btn { flex: 0 0 auto; min-height: 44px; padding: 6px 16px; font-size: 16px; }
+      .driver-portal.dp-ts-1 .dp-sub, .driver-portal.dp-ts-1 .sig-attest, .driver-portal.dp-ts-1 .progress-note, .driver-portal.dp-ts-1 .insp-leadership-note { font-size: 17.5px; }
+      .driver-portal.dp-ts-1 .check .txt, .driver-portal.dp-ts-1 .yn-row .txt { font-size: 19.5px; }
+      .driver-portal.dp-ts-1 label.flabel { font-size: 15px; }
+      .driver-portal.dp-ts-1 input[type="text"], .driver-portal.dp-ts-1 textarea, .driver-portal.dp-ts-1 select.dp-select { font-size: 19px; }
+      .driver-portal.dp-ts-1 .dp-summary .row { font-size: 17.5px; }
+      .driver-portal.dp-ts-1 .dp-photo-label { font-size: 17.5px; }
+      .driver-portal.dp-ts-1 .dp-guided-text { font-size: 22px; }
+      .driver-portal.dp-ts-1 h1 { font-size: 29px; }
+      .driver-portal.dp-ts-2 .dp-sub, .driver-portal.dp-ts-2 .sig-attest, .driver-portal.dp-ts-2 .progress-note, .driver-portal.dp-ts-2 .insp-leadership-note { font-size: 20px; }
+      .driver-portal.dp-ts-2 .check .txt, .driver-portal.dp-ts-2 .yn-row .txt { font-size: 22.5px; }
+      .driver-portal.dp-ts-2 label.flabel { font-size: 17px; }
+      .driver-portal.dp-ts-2 input[type="text"], .driver-portal.dp-ts-2 textarea, .driver-portal.dp-ts-2 select.dp-select { font-size: 21px; }
+      .driver-portal.dp-ts-2 .dp-summary .row { font-size: 20px; }
+      .driver-portal.dp-ts-2 .dp-photo-label { font-size: 20px; }
+      .driver-portal.dp-ts-2 .dp-guided-text { font-size: 26px; }
+      .driver-portal.dp-ts-2 h1 { font-size: 33px; }
+      .ds-toggles { display: inline-flex; gap: 16px; flex-wrap: wrap; }
+      @media (prefers-reduced-motion: reduce) {
+        .ds-switch input, .ds-switch input::after { transition: none; }
+      }
     </style>
   </head>
   <body>
@@ -1947,6 +2067,23 @@
            job and prints on the PDF under this section. -->
       <section class="card" id="vehicle-section" data-section="Vehicle &amp; Equipment" data-always-visible="true">
         <h2 data-i18n="hTruck">3 · Vehicle &amp; Equipment</h2>
+        <!-- Driver reading help & language — set by Juan ONLY.
+             Per-driver settings (persisted on this device): the
+             "Reading help" toggle gives that driver the guided
+             audio mode in the Driver Inspection Portal, and the
+             language is that driver's predetermined language for
+             the portal text, the read-aloud voice, and the driver
+             email / text. Defaults: Spanish for every driver
+             EXCEPT Juan Rodriguez, Andrew Turner, and Nathan
+             Schwaber (English). Juan can change any driver here;
+             the pick rides in that driver's portal link, so the
+             driver's own phone opens the portal their way. Rows
+             are built by script from the driver roster. -->
+        <div class="driver-settings" id="driver-settings">
+          <h3>Driver reading help &amp; language — set by Juan</h3>
+          <p class="ds-note">For a driver who cannot read, turn on <strong>Audio help</strong>: their inspection portal opens in guided mode — every instruction is read aloud AND the current step is highlighted, one step at a time (audio always brings the highlights with it). <strong>Highlights</strong> can also be turned on by itself, without audio — the step-by-step highlighting only, with a text-size control in the portal. The <strong>language</strong> is the language that driver sees and hears in the portal, and the language of their driver email and text. Starting setup: Ovidio Guevara Amaya — Audio help ON, Spanish. Nathan Schwaber — Highlights ON (no audio), English. Everyone else starts with both off; language starts Spanish for all drivers except Juan Rodriguez, Andrew Turner, and Nathan Schwaber (English).</p>
+          <div id="driver-settings-list"></div>
+        </div>
         <div class="field insp-field vehicle-slot vehicle-slot-first" data-slot="1">
           <p class="vehicle-slot-title"><span data-i18n="vehicleSlot1">Vehicle 1</span><span class="pair-status red" id="pair-status-1" hidden><span class="pair-dot"></span><span class="pair-status-label">Not completed</span></span></p>
           <label class="flabel" for="f-assigned-vehicle" id="vehicle-label" data-i18n="vehicleQuestion">Vehicle assigned</label>
@@ -2854,18 +2991,45 @@
 
         <div id="dp-form-view">
           <h1 id="dp-title">Driver Vehicle Inspection</h1>
-          <p class="dp-sub">Blue Kangaroo Packoutz Baltimore &amp; Metro D.C. — complete this inspection before leaving. Your signed report with photos goes to the job file, and your Lead Tech gets confirmation that it was completed.</p>
+          <p class="dp-sub" id="dp-sub">Blue Kangaroo Packoutz Baltimore &amp; Metro D.C. — complete this inspection before leaving. Your signed report with photos goes to the job file, and your Lead Tech gets confirmation that it was completed.</p>
           <div class="dp-summary">
-            <div class="row"><span class="k">Job number</span><span class="v" id="dp-sum-job">—</span></div>
-            <div class="row"><span class="k">Customer</span><span class="v" id="dp-sum-customer">—</span></div>
-            <div class="row"><span class="k">Lead Tech</span><span class="v" id="dp-sum-lead">—</span></div>
-            <div class="row"><span class="k">Vehicle</span><span class="v" id="dp-sum-vehicle">—</span></div>
-            <div class="row"><span class="k">Assigned by</span><span class="v">Your Lead Tech assigned you this inspection — completing it is your accountability record for this vehicle today.</span></div>
+            <div class="row"><span class="k" id="dp-k-job">Job number</span><span class="v" id="dp-sum-job">—</span></div>
+            <div class="row"><span class="k" id="dp-k-customer">Customer</span><span class="v" id="dp-sum-customer">—</span></div>
+            <div class="row"><span class="k" id="dp-k-lead">Lead Tech</span><span class="v" id="dp-sum-lead">—</span></div>
+            <div class="row"><span class="k" id="dp-k-vehicle">Vehicle</span><span class="v" id="dp-sum-vehicle">—</span></div>
+            <div class="row"><span class="k" id="dp-k-assigned">Assigned by</span><span class="v" id="dp-v-assigned">Your Lead Tech assigned you this inspection — completing it is your accountability record for this vehicle today.</span></div>
+          </div>
+          <!-- Guided audio bar: shown ONLY when this driver was
+               marked by Juan for reading assistance. Sticky at the
+               top of the portal: step counter, the current step's
+               instruction (also read aloud), a big Listen button,
+               and the step controls (OK / Problem for checklist
+               items, Next, Back, Skip for the optional damage
+               photo). -->
+          <div class="dp-guided-bar" id="dp-guided-bar" hidden>
+            <p class="dp-guided-step" id="dp-guided-step">Step 1 of 17</p>
+            <p class="dp-guided-text" id="dp-guided-text"></p>
+            <div class="dp-guided-btns">
+              <button type="button" class="btn btn-g-listen" id="dp-g-listen">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M11 5L6.5 9H3v6h3.5L11 19V5z" fill="currentColor"/><path d="M15 9.5a3.5 3.5 0 010 5M17.5 7a7 7 0 010 10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                <span id="dp-g-listen-label">Listen</span>
+              </button>
+              <button type="button" class="btn btn-g-ok" id="dp-g-ok" hidden>✓ OK</button>
+              <button type="button" class="btn btn-g-problem" id="dp-g-problem" hidden>✗ Problem</button>
+              <button type="button" class="btn btn-g-nav" id="dp-g-next" hidden>Next →</button>
+              <button type="button" class="btn btn-g-nav" id="dp-g-skip" hidden>Skip</button>
+              <button type="button" class="btn btn-g-nav" id="dp-g-back" hidden>← Back</button>
+            </div>
+            <div class="dp-guided-ts">
+              <span class="dp-guided-ts-label" id="dp-g-ts-label">Text size</span>
+              <button type="button" class="btn btn-g-nav dp-ts-btn" id="dp-g-ts-dec" aria-label="Smaller text">A−</button>
+              <button type="button" class="btn btn-g-nav dp-ts-btn" id="dp-g-ts-inc" aria-label="Bigger text">A+</button>
+            </div>
           </div>
           <p class="dp-error hidden" id="dp-error" role="alert"></p>
 
-          <section class="card">
-            <h2>Driver &amp; vehicle</h2>
+          <section class="card" id="dp-card-info">
+            <h2 id="dp-h-driver">Driver &amp; vehicle</h2>
             <div class="field">
               <label class="flabel" for="dp-driver">Your name (driver)</label>
               <input type="text" id="dp-driver" placeholder="Your full name" autocomplete="off" />
@@ -2894,8 +3058,8 @@
             </div>
           </section>
 
-          <section class="card">
-            <h2>Inspection checklist</h2>
+          <section class="card" id="dp-card-checks">
+            <h2 id="dp-h-checks">Inspection checklist</h2>
             <ul class="checks" id="dp-checks">
               <li><label class="check"><input type="checkbox" data-dp-key="fuel-wex" /><span class="txt">Fuel checked — WEX card in the truck</span></label></li>
               <li><label class="check"><input type="checkbox" data-dp-key="lights" /><span class="txt">Lights: headlights, brake lights, turn signals, hazards</span></label></li>
@@ -2912,8 +3076,8 @@
           </section>
 
           <section class="card" id="dp-photos-card">
-            <h2>Photos — camera required</h2>
-            <p class="dp-photo-note"><strong>Camera access is required.</strong> Tap each “Take photo” button and allow camera access when your phone asks. Photos are part of the Driver Report — the inspection cannot be submitted without the required photos.</p>
+            <h2 id="dp-h-photos">Photos — camera required</h2>
+            <p class="dp-photo-note" id="dp-photo-note"><strong>Camera access is required.</strong> Tap each “Take photo” button and allow camera access when your phone asks. Photos are part of the Driver Report — the inspection cannot be submitted without the required photos.</p>
             <div class="dp-photo-grid">
               <div class="dp-photo-slot" id="dp-slot-front">
                 <span class="dp-photo-label">Front of truck</span><span class="dp-photo-req" data-req-label>Required</span>
@@ -2943,8 +3107,8 @@
             <p class="dp-photo-count missing" id="dp-photo-count">0 of 3 required photos taken</p>
           </section>
 
-          <section class="card">
-            <h2>Issues found</h2>
+          <section class="card" id="dp-card-issues">
+            <h2 id="dp-h-issues">Issues found</h2>
             <div class="yn-row">
               <span class="txt" id="dp-issues-q">Did you find any issue, damage, or concern?</span>
               <div class="yn-seg" role="group" aria-label="Did you find any issue, damage, or concern?">
@@ -2958,9 +3122,9 @@
             </div>
           </section>
 
-          <section class="card">
-            <h2>Driver signature</h2>
-            <p class="sig-attest">I confirm I personally inspected this vehicle, the photos are of this vehicle taken today, and anything I found is reported above.</p>
+          <section class="card" id="dp-card-sig">
+            <h2 id="dp-h-sig">Driver signature</h2>
+            <p class="sig-attest" id="dp-sig-attest">I confirm I personally inspected this vehicle, the photos are of this vehicle taken today, and anything I found is reported above.</p>
             <div class="field">
               <label class="flabel" for="dp-sig-name">Signature — type your full name</label>
               <input type="text" id="dp-sig-name" placeholder="Full name" autocomplete="off" />
@@ -2976,30 +3140,30 @@
             <button type="button" class="btn btn-primary" id="dp-btn-submit" style="min-height:56px">Submit inspection</button>
             <button type="button" class="btn btn-ghost" id="dp-btn-close">Back to Lead Tech checklist</button>
           </div>
-          <p class="insp-leadership-note" style="margin-top:10px">Submitting creates your separate Driver Vehicle Inspection Report (with photos) and a confirmation code. Give the code to your Lead Tech — they record it on the checklist, which confirms to the office that the inspection was completed.</p>
+          <p class="insp-leadership-note" id="dp-submit-note" style="margin-top:10px">Submitting creates your separate Driver Vehicle Inspection Report (with photos) and a confirmation code. Give the code to your Lead Tech — they record it on the checklist, which confirms to the office that the inspection was completed.</p>
         </div>
 
         <div id="dp-confirm-view" class="hidden">
           <section class="card" style="text-align:center">
             <div class="dp-done-icon"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12.5l5.2 5L20 6.5" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-            <h2 style="font-size:23px;text-transform:none;letter-spacing:0;color:var(--heading);margin-bottom:8px">Inspection completed</h2>
+            <h2 id="dp-c-title" style="font-size:23px;text-transform:none;letter-spacing:0;color:var(--heading);margin-bottom:8px">Inspection completed</h2>
             <p style="color:var(--ink-soft);margin:0 0 14px" id="dp-confirm-text">Your Driver Report was created.</p>
-            <p style="font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:var(--ink-soft);margin:0 0 6px">Confirmation code — give this to your Lead Tech</p>
+            <p id="dp-c-code-label" style="font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:var(--ink-soft);margin:0 0 6px">Confirmation code — give this to your Lead Tech</p>
             <p class="dp-confirm-code" id="dp-confirm-code">INS-—</p>
             <div class="dp-summary" style="text-align:left">
-              <div class="row"><span class="k">Driver</span><span class="v" id="dp-c-driver">—</span></div>
-              <div class="row"><span class="k">Job</span><span class="v" id="dp-c-job">—</span></div>
-              <div class="row"><span class="k">Result</span><span class="v" id="dp-c-result">—</span></div>
-              <div class="row"><span class="k">Photos</span><span class="v" id="dp-c-photos">—</span></div>
-              <div class="row"><span class="k">Completed</span><span class="v" id="dp-c-time">—</span></div>
-              <div class="row"><span class="k">Report</span><span class="v" id="dp-c-sent">—</span></div>
+              <div class="row"><span class="k" id="dp-ck-driver">Driver</span><span class="v" id="dp-c-driver">—</span></div>
+              <div class="row"><span class="k" id="dp-ck-job">Job</span><span class="v" id="dp-c-job">—</span></div>
+              <div class="row"><span class="k" id="dp-ck-result">Result</span><span class="v" id="dp-c-result">—</span></div>
+              <div class="row"><span class="k" id="dp-ck-photos">Photos</span><span class="v" id="dp-c-photos">—</span></div>
+              <div class="row"><span class="k" id="dp-ck-time">Completed</span><span class="v" id="dp-c-time">—</span></div>
+              <div class="row"><span class="k" id="dp-ck-sent">Report</span><span class="v" id="dp-c-sent">—</span></div>
             </div>
             <div class="dp-actions">
               <a class="btn btn-ghost hidden" id="dp-btn-download" href="#" download="DriverInspectionReport.pdf">Open Driver Report PDF</a>
               <a class="btn btn-primary" id="dp-btn-text-lead" href="#">Text confirmation to Lead Tech</a>
               <button type="button" class="btn btn-ghost" id="dp-btn-done">Done</button>
             </div>
-            <p class="insp-leadership-note">Your Lead Tech records this code on the checklist to confirm completion — your signed report and photos are your accountability record, and their confirmation is their leadership record.</p>
+            <p class="insp-leadership-note" id="dp-c-note">Your Lead Tech records this code on the checklist to confirm completion — your signed report and photos are your accountability record, and their confirmation is their leadership record.</p>
           </section>
         </div>
 
@@ -3041,6 +3205,524 @@
         function t(key) {
           var d = dict();
           return (d && d[key] !== undefined) ? d[key] : (I18N.en[key] || key);
+        }
+
+        /* ---------- Per-driver settings (set by Juan) ----------
+           Each driver has three settings, controlled ONLY by Juan
+           in the "Driver reading help & language" panel in Vehicle
+           & Equipment and persisted on this device (same storage
+           pattern as the language preference above):
+             assist     — audio help: the portal reads every
+                          instruction aloud (text-to-speech).
+             highlights — step-by-step highlighted guidance in the
+                          portal. Audio help ALWAYS brings the
+                          highlights with it (bundled); highlights
+                          can also be on by themselves, with no
+                          audio (e.g. a driver who can read but has
+                          a hard time seeing — highlights mode also
+                          offers the text-size control).
+             lang       — the driver's predetermined language: it
+                          drives the portal text, the read-aloud
+                          voice, and the driver email / text.
+           Defaults (Juan, Dec 6, 2026): language is Spanish for
+           every driver EXCEPT Juan Rodriguez, Andrew Turner, and
+           Nathan Schwaber (English). Audio help starts ON for
+           Ovidio Guevara Amaya only. Highlights start ON for
+           Nathan Schwaber only (no audio). Juan's changes in the
+           panel override these defaults per driver and persist.
+           The settings ride in the driver's portal link (assist /
+           hl / dlang params), so the driver's own phone opens the
+           portal their way even though the settings live here. */
+        var DRIVER_SETTINGS_KEY = "bkpackz-ltc:driver-settings";
+        var DP_LANGS = [
+          { code: "en", label: "English", bcp47: "en-US" },
+          { code: "es", label: "Español", bcp47: "es-ES" },
+          { code: "he", label: "עברית", bcp47: "he-IL" },
+          { code: "zh", label: "中文", bcp47: "zh-CN" },
+          { code: "it", label: "Italiano", bcp47: "it-IT" },
+          { code: "fr", label: "Français", bcp47: "fr-FR" },
+          { code: "pt", label: "Português", bcp47: "pt-PT" }
+        ];
+        function dpBcp47(lang) {
+          var out = "en-US";
+          DP_LANGS.forEach(function (l) { if (l.code === lang) { out = l.bcp47; } });
+          return out;
+        }
+        function defaultDriverLang(name) {
+          return (name === "Juan Rodriguez" || name === "Andrew Turner" || name === "Nathan Schwaber") ? "en" : "es";
+        }
+        function defaultDriverAssist(name) { return name === "Ovidio Guevara Amaya"; }
+        function defaultDriverHighlights(name) { return name === "Nathan Schwaber"; }
+        var driverSettingsStore = {};
+        try {
+          var savedDriverSettings = window.localStorage.getItem(DRIVER_SETTINGS_KEY);
+          if (savedDriverSettings) {
+            var parsedDriverSettings = JSON.parse(savedDriverSettings);
+            if (parsedDriverSettings && typeof parsedDriverSettings === "object") { driverSettingsStore = parsedDriverSettings; }
+          }
+        } catch (e) { /* storage unavailable — defaults apply */ }
+        function driverSetting(name) {
+          var s = (name && driverSettingsStore[name]) || {};
+          return {
+            assist: (s.assist !== undefined) ? !!s.assist : defaultDriverAssist(name),
+            highlights: (s.highlights !== undefined) ? !!s.highlights : defaultDriverHighlights(name),
+            lang: (s.lang && I18N[s.lang]) ? s.lang : defaultDriverLang(name)
+          };
+        }
+        function guidedHighlightsOn(name) {
+          var s = driverSetting(name);
+          return !!(s.assist || s.highlights);
+        }
+        function setDriverSetting(name, patch) {
+          if (!name) { return; }
+          var cur = driverSettingsStore[name] || {};
+          for (var k in patch) { cur[k] = patch[k]; }
+          driverSettingsStore[name] = cur;
+          try { window.localStorage.setItem(DRIVER_SETTINGS_KEY, JSON.stringify(driverSettingsStore)); } catch (e) { /* best-effort */ }
+        }
+        function dictFor(lang) { return I18N[lang] || I18N.en; }
+        function tFor(lang, key) {
+          var d = dictFor(lang);
+          return (d && d[key] !== undefined) ? d[key] : (I18N.en[key] || key);
+        }
+
+        /* ---------- Driver Portal strings (per-driver language) ----------
+           The portal renders in the DRIVER's predetermined
+           language (never the lead's screen language): every
+           portal string below exists per language, with English
+           as the fallback. Record values (the Driver Report's
+           result, the PDF) stay in English exactly as before —
+           only what the driver sees and hears is translated. */
+        var DP_STRINGS = {
+          "en": {
+            title: "Driver Vehicle Inspection",
+            sub: "Blue Kangaroo Packoutz Baltimore & Metro D.C. — complete this inspection before leaving. Your signed report with photos goes to the job file, and your Lead Tech gets confirmation that it was completed.",
+            kJob: "Job number", kCustomer: "Customer", kLead: "Lead Tech", kVehicle: "Vehicle", kAssigned: "Assigned by",
+            assignedTxt: "Your Lead Tech assigned you this inspection — completing it is your accountability record for this vehicle today.",
+            hDriver: "Driver & vehicle", hChecks: "Inspection checklist", hPhotos: "Photos — camera required", hIssues: "Issues found", hSig: "Driver signature",
+            lDriver: "Your name (driver)", lVehicle: "Vehicle / truck ID", lOdometer: "Odometer (miles)", lFuel: "Fuel level",
+            fuelSelect: "Select fuel level…", fuelLow: "Low — needs fuel",
+            vehicleNote: "Assigned by your Lead Tech — this is the vehicle for today's inspection. You can't change it.",
+            phDriver: "Your full name", phOdometer: "e.g. 84,210",
+            progressNote: "Unchecked items still appear on your Driver Report, marked <strong>NOT DONE</strong>.",
+            photoNote: "<strong>Camera access is required.</strong> Tap each “Take photo” button and allow camera access when your phone asks. Photos are part of the Driver Report — the inspection cannot be submitted without the required photos.",
+            required: "Required", taken: "✓ Taken", ifAny: "If you found any",
+            photoFront: "Front of truck", photoRear: "Rear & liftgate / ramp", photoOdometer: "Dashboard / odometer", photoDamage: "Damage / issue close-up",
+            takePhoto: "📷 Take photo",
+            photoCount: "{taken} of 3 required photos taken", dmgAttached: " · damage photo attached",
+            issuesQ: "Did you find any issue, damage, or concern?", yes: "Yes", no: "No",
+            issuesLabel: "Describe the issue — what, where, and how bad", issuesPh: "Describe the issue…",
+            sigAttest: "I confirm I personally inspected this vehicle, the photos are of this vehicle taken today, and anything I found is reported above.",
+            sigLabel: "Signature — type your full name", sigPh: "Full name", sign: "Sign", clearSign: "Clear & re-sign",
+            notSigned: "Not signed yet.", signedBy: "Signed by {name} — {when}",
+            submit: "Submit inspection", back: "Back to Lead Tech checklist",
+            submitNote: "Submitting creates your separate Driver Vehicle Inspection Report (with photos) and a confirmation code. Give the code to your Lead Tech — they record it on the checklist, which confirms to the office that the inspection was completed.",
+            cTitle: "Inspection completed", cCodeLabel: "Confirmation code — give this to your Lead Tech",
+            cDriver: "Driver", cJob: "Job", cResult: "Result", cPhotos: "Photos", cCompleted: "Completed", cReport: "Report",
+            cAttached: "{n} attached", openPdf: "Open Driver Report PDF", textLead: "Text confirmation to Lead Tech", doneBtn: "Done",
+            confirmSent: "Your Driver Report (with photos) was sent to the job file. Give this code to your Lead Tech — they record it on the checklist to confirm completion.",
+            confirmQueued: "Your Driver Report (with photos) is saved on this phone and will send itself when the connection returns. Give this code to your Lead Tech now — they record it on the checklist to confirm completion.",
+            sentToFile: "Sent to job file", queued: "Queued — sends when back online",
+            cNote: "Your Lead Tech records this code on the checklist to confirm completion — your signed report and photos are your accountability record, and their confirmation is their leadership record.",
+            errNameFirst: "Enter your name (driver) first.",
+            errPhotos: "Photos are required — take the front, rear / liftgate, and dashboard photos (allow camera access) before submitting.",
+            errIssues: "Answer the issues question — did you find any issue, damage, or concern?",
+            errDescribe: "Describe the issue you found before submitting.",
+            errSign: "Sign the inspection (type your full name and tap Sign) before submitting.",
+            errSignName: "Type your full name to sign the inspection.",
+            smsSuffixA: " Inspection (photos required): ",
+            smsSuffixB: " You'll get a confirmation code at the end for your Lead Tech.",
+            cSms: "Hi, my vehicle inspection is COMPLETE. Driver: {driver} · Job: {job} · Result: {result} · Photos: {photos} attached to my Driver Report · Confirmation code: {code} · Completed: {time}. Please record the code on the checklist to confirm.",
+            gListen: "Listen", gStep: "Step {x} of {y}", gOk: "✓ OK", gProblem: "✗ Problem", gNext: "Next →", gBack: "← Back", gSkip: "No damage — skip", gTextSize: "Text size",
+            gInfo: "First, your information. Type your name, the odometer miles, and pick the fuel level. The vehicle is already picked for you.",
+            gItem: "Check this now. If it is good, tap OK. If there is a problem, tap Problem.",
+            gPhoto: "Take this photo now. Tap the Take photo button and use the camera.",
+            gDamage: "If you found damage, take a close-up photo of it. If there is no damage, tap No damage — skip.",
+            gIssues: "Did you find any issue, damage, or concern? Tap Yes or No. If yes, type what you found.",
+            gSig: "Sign now. Type your full name and tap Sign.",
+            gSubmit: "You are done checking. Tap Submit inspection to send your report.",
+            items: {
+              "fuel-wex": "Fuel checked — WEX card in the truck",
+              "lights": "Lights: headlights, brake lights, turn signals, hazards",
+              "tires": "Tires & wheels: pressure, tread, damage, lug nuts, spare",
+              "liftgate": "Liftgate / ramp operates correctly and stows securely",
+              "brakes": "Brakes and steering feel normal — parking brake holds",
+              "mirrors": "Mirrors, windshield, and wipers — glass clean, no cracks blocking view",
+              "horn-alarm": "Horn and backup alarm work",
+              "leaks": "No fluid leaks — checked under the truck (oil, coolant, fuel)",
+              "cargo": "Cargo area clean — dollies, hand truck, and straps on board and secured",
+              "walkaround": "Full walkaround completed — body, doors, and latches checked"
+            }
+          },
+          "es": {
+            title: "Inspección del vehículo — conductor",
+            sub: "Blue Kangaroo Packoutz Baltimore & Metro D.C. — completa esta inspección antes de salir. Tu reporte firmado con fotos va al archivo del trabajo, y tu Lead Tech recibe la confirmación de que se completó.",
+            kJob: "Número de trabajo", kCustomer: "Cliente", kLead: "Lead Tech", kVehicle: "Vehículo", kAssigned: "Asignado por",
+            assignedTxt: "Tu Lead Tech te asignó esta inspección — completarla es tu registro de responsabilidad por este vehículo hoy.",
+            hDriver: "Conductor y vehículo", hChecks: "Lista de inspección", hPhotos: "Fotos — cámara requerida", hIssues: "Problemas encontrados", hSig: "Firma del conductor",
+            lDriver: "Tu nombre (conductor)", lVehicle: "Vehículo / ID del camión", lOdometer: "Odómetro (millas)", lFuel: "Nivel de combustible",
+            fuelSelect: "Selecciona el nivel de combustible…", fuelLow: "Bajo — necesita combustible",
+            vehicleNote: "Asignado por tu Lead Tech — este es el vehículo de la inspección de hoy. No lo puedes cambiar.",
+            phDriver: "Tu nombre completo", phOdometer: "ej. 84,210",
+            progressNote: "Los puntos no marcados también aparecen en tu Reporte del Conductor, marcados <strong>NO HECHO</strong>.",
+            photoNote: "<strong>Se requiere acceso a la cámara.</strong> Toca cada botón “Tomar foto” y permite el acceso a la cámara cuando tu teléfono lo pida. Las fotos son parte del Reporte del Conductor — la inspección no se puede enviar sin las fotos requeridas.",
+            required: "Requerida", taken: "✓ Tomada", ifAny: "Si encontraste algo",
+            photoFront: "Frente del camión", photoRear: "Parte trasera y plataforma / rampa", photoOdometer: "Tablero / odómetro", photoDamage: "Primer plano del daño / problema",
+            takePhoto: "📷 Tomar foto",
+            photoCount: "{taken} de 3 fotos requeridas tomadas", dmgAttached: " · foto del daño adjunta",
+            issuesQ: "¿Encontraste algún problema, daño o preocupación?", yes: "Sí", no: "No",
+            issuesLabel: "Describe el problema — qué, dónde y qué tan grave", issuesPh: "Describe el problema…",
+            sigAttest: "Confirmo que inspeccioné personalmente este vehículo, que las fotos son de este vehículo tomadas hoy, y que todo lo que encontré está reportado arriba.",
+            sigLabel: "Firma — escribe tu nombre completo", sigPh: "Nombre completo", sign: "Firmar", clearSign: "Borrar y firmar de nuevo",
+            notSigned: "Aún no firmado.", signedBy: "Firmado por {name} — {when}",
+            submit: "Enviar inspección", back: "Volver a la lista del Lead Tech",
+            submitNote: "Al enviar se crea tu Reporte de Inspección del Vehículo (con fotos) y un código de confirmación. Dale el código a tu Lead Tech — lo anota en la lista, lo que confirma a la oficina que la inspección se completó.",
+            cTitle: "Inspección completada", cCodeLabel: "Código de confirmación — dáselo a tu Lead Tech",
+            cDriver: "Conductor", cJob: "Trabajo", cResult: "Resultado", cPhotos: "Fotos", cCompleted: "Completado", cReport: "Reporte",
+            cAttached: "{n} adjuntas", openPdf: "Abrir el PDF del Reporte del Conductor", textLead: "Enviar la confirmación por texto al Lead Tech", doneBtn: "Listo",
+            confirmSent: "Tu Reporte del Conductor (con fotos) se envió al archivo del trabajo. Dale este código a tu Lead Tech — lo anota en la lista para confirmar que se completó.",
+            confirmQueued: "Tu Reporte del Conductor (con fotos) está guardado en este teléfono y se enviará solo cuando vuelva la conexión. Dale este código a tu Lead Tech ahora — lo anota en la lista para confirmar que se completó.",
+            sentToFile: "Enviado al archivo del trabajo", queued: "En espera — se envía al volver la conexión",
+            cNote: "Tu Lead Tech anota este código en la lista para confirmar que se completó — tu reporte firmado y tus fotos son tu registro de responsabilidad, y su confirmación es su registro de liderazgo.",
+            errNameFirst: "Primero escribe tu nombre (conductor).",
+            errPhotos: "Las fotos son requeridas — toma las fotos del frente, la parte trasera / plataforma y el tablero (permite el acceso a la cámara) antes de enviar.",
+            errIssues: "Responde la pregunta de problemas — ¿encontraste algún problema, daño o preocupación?",
+            errDescribe: "Describe el problema que encontraste antes de enviar.",
+            errSign: "Firma la inspección (escribe tu nombre completo y toca Firmar) antes de enviar.",
+            errSignName: "Escribe tu nombre completo para firmar la inspección.",
+            smsSuffixA: " Inspección (se requieren fotos): ",
+            smsSuffixB: " Al terminar recibirás un código de confirmación para tu Lead Tech.",
+            cSms: "Hola, mi inspección del vehículo está COMPLETA. Conductor: {driver} · Trabajo: {job} · Resultado: {result} · Fotos: {photos} adjuntas a mi Reporte del Conductor · Código de confirmación: {code} · Completado: {time}. Por favor anota el código en la lista para confirmar.",
+            gListen: "Escuchar", gStep: "Paso {x} de {y}", gOk: "✓ Bien", gProblem: "✗ Problema", gNext: "Siguiente →", gBack: "← Atrás", gSkip: "Sin daño — saltar", gTextSize: "Tamaño del texto",
+            gInfo: "Primero, tu información. Escribe tu nombre, las millas del odómetro y elige el nivel de combustible. El vehículo ya está elegido para ti.",
+            gItem: "Revisa esto ahora. Si está bien, toca Bien. Si hay un problema, toca Problema.",
+            gPhoto: "Toma esta foto ahora. Toca el botón Tomar foto y usa la cámara.",
+            gDamage: "Si encontraste daño, toma una foto de cerca del daño. Si no hay daño, toca Sin daño — saltar.",
+            gIssues: "¿Encontraste algún problema, daño o preocupación? Toca Sí o No. Si es sí, escribe lo que encontraste.",
+            gSig: "Firma ahora. Escribe tu nombre completo y toca Firmar.",
+            gSubmit: "Ya terminaste de revisar. Toca Enviar inspección para mandar tu reporte.",
+            items: {
+              "fuel-wex": "Combustible revisado — tarjeta WEX en el camión",
+              "lights": "Luces: delanteras, de freno, direccionales y de emergencia",
+              "tires": "Llantas y ruedas: presión, banda, daño, tuercas y repuesto",
+              "liftgate": "La plataforma / rampa funciona correctamente y se asegura bien",
+              "brakes": "Frenos y dirección se sienten normales — el freno de mano sostiene",
+              "mirrors": "Espejos, parabrisas y limpiaparabrisas — vidrio limpio, sin grietas que tapen la vista",
+              "horn-alarm": "La bocina y la alarma de reversa funcionan",
+              "leaks": "Sin fugas de líquidos — revisado debajo del camión (aceite, refrigerante, combustible)",
+              "cargo": "Área de carga limpia — dollies, carretilla de mano y correas a bordo y aseguradas",
+              "walkaround": "Revisión completa alrededor terminada — carrocería, puertas y seguros revisados"
+            }
+          },
+          "he": {
+            title: "בדיקת רכב — נהג",
+            sub: "Blue Kangaroo Packoutz Baltimore & Metro D.C. — השלם את הבדיקה הזו לפני היציאה. הדוח החתום שלך עם התמונות נשלח לתיק העבודה, והטכנאי הראשי שלך מקבל אישור שהבדיקה הושלמה.",
+            kJob: "מספר עבודה", kCustomer: "לקוח", kLead: "טכנאי ראשי", kVehicle: "רכב", kAssigned: "הוקצתה על ידי",
+            assignedTxt: "הטכנאי הראשי שלך הקצה לך את הבדיקה הזו — השלמתה היא רישום האחריות שלך לרכב זה היום.",
+            hDriver: "נהג ורכב", hChecks: "רשימת בדיקה", hPhotos: "תמונות — נדרשת מצלמה", hIssues: "בעיות שנמצאו", hSig: "חתימת הנהג",
+            lDriver: "השם שלך (נהג)", lVehicle: "רכב / מספר משאית", lOdometer: "מד מרחק (מייל)", lFuel: "מפלס דלק",
+            fuelSelect: "בחר מפלס דלק…", fuelLow: "נמוך — צריך דלק",
+            vehicleNote: "הוקצה על ידי הטכנאי הראשי שלך — זהו הרכב לבדיקה של היום. אי אפשר לשנות אותו.",
+            phDriver: "השם המלא שלך", phOdometer: "לדוגמה 84,210",
+            progressNote: "פריטים שלא סומנו עדיין מופיעים בדוח הנהג שלך, מסומנים <strong>לא בוצע</strong>.",
+            photoNote: "<strong>נדרשת גישה למצלמה.</strong> הקש על כל כפתור “צלם תמונה” ואפשר גישה למצלמה כשהטלפון מבקש. התמונות הן חלק מדוח הנהג — אי אפשר לשלוח את הבדיקה בלי התמונות הנדרשות.",
+            required: "נדרש", taken: "✓ צולם", ifAny: "אם מצאת משהו",
+            photoFront: "חזית המשאית", photoRear: "אחורי המשאית ומשטח ההרמה / רמפה", photoOdometer: "לוח מחוונים / מד מרחק", photoDamage: "תקריב של נזק / בעיה",
+            takePhoto: "📷 צלם תמונה",
+            photoCount: "{taken} מתוך 3 תמונות נדרשות צולמו", dmgAttached: " · תמונת נזק מצורפת",
+            issuesQ: "האם מצאת בעיה, נזק או חשש כלשהו?", yes: "כן", no: "לא",
+            issuesLabel: "תאר את הבעיה — מה, איפה וכמה חמור", issuesPh: "תאר את הבעיה…",
+            sigAttest: "אני מאשר שבדקתי אישית את הרכב הזה, שהתמונות הן של הרכב הזה וצולמו היום, ושכל מה שמצאתי מדווח למעלה.",
+            sigLabel: "חתימה — הקלד את שמך המלא", sigPh: "שם מלא", sign: "חתום", clearSign: "נקה וחתום מחדש",
+            notSigned: "עדיין לא נחתם.", signedBy: "נחתם על ידי {name} — {when}",
+            submit: "שלח בדיקה", back: "חזרה לרשימת הטכנאי הראשי",
+            submitNote: "השליחה יוצרת את דוח בדיקת הרכב הנפרד שלך (עם תמונות) וקוד אישור. מסור את הקוד לטכנאי הראשי שלך — הוא רושם אותו ברשימה, מה שמאשר למשרד שהבדיקה הושלמה.",
+            cTitle: "הבדיקה הושלמה", cCodeLabel: "קוד אישור — מסור אותו לטכנאי הראשי שלך",
+            cDriver: "נהג", cJob: "עבודה", cResult: "תוצאה", cPhotos: "תמונות", cCompleted: "הושלם", cReport: "דוח",
+            cAttached: "{n} מצורפות", openPdf: "פתח את PDF דוח הנהג", textLead: "שלח אישור בהודעה לטכנאי הראשי", doneBtn: "סיום",
+            confirmSent: "דוח הנהג שלך (עם תמונות) נשלח לתיק העבודה. מסור את הקוד הזה לטכנאי הראשי שלך — הוא רושם אותו ברשימה לאישור ההשלמה.",
+            confirmQueued: "דוח הנהג שלך (עם תמונות) שמור בטלפון הזה ויישלח מעצמו כשהחיבור יחזור. מסור את הקוד הזה לטכנאי הראשי שלך עכשיו — הוא רושם אותו ברשימה לאישור ההשלמה.",
+            sentToFile: "נשלח לתיק העבודה", queued: "בתור — יישלח כשיחזור החיבור",
+            cNote: "הטכנאי הראשי שלך רושם את הקוד הזה ברשימה לאישור ההשלמה — הדוח החתום והתמונות שלך הם רישום האחריות שלך, והאישור שלו הוא רישום המנהיגות שלו.",
+            errNameFirst: "הזן קודם את שמך (נהג).",
+            errPhotos: "נדרשות תמונות — צלם את החזית, האחוריים / משטח ההרמה ולוח המחוונים (אפשר גישה למצלמה) לפני השליחה.",
+            errIssues: "ענה על שאלת הבעיות — האם מצאת בעיה, נזק או חשש?",
+            errDescribe: "תאר את הבעיה שמצאת לפני השליחה.",
+            errSign: "חתום על הבדיקה (הקלד את שמך המלא והקש חתום) לפני השליחה.",
+            errSignName: "הקלד את שמך המלא כדי לחתום על הבדיקה.",
+            smsSuffixA: " בדיקה (נדרשות תמונות): ",
+            smsSuffixB: " בסוף תקבל קוד אישור לטכנאי הראשי שלך.",
+            cSms: "שלום, בדיקת הרכב שלי הושלמה. נהג: {driver} · עבודה: {job} · תוצאה: {result} · תמונות: {photos} מצורפות לדוח הנהג שלי · קוד אישור: {code} · הושלם: {time}. אנא רשום את הקוד ברשימה לאישור.",
+            gListen: "האזן", gStep: "שלב {x} מתוך {y}", gOk: "✓ תקין", gProblem: "✗ בעיה", gNext: "הבא ←", gBack: "→ חזרה", gSkip: "אין נזק — דלג", gTextSize: "גודל טקסט",
+            gInfo: "קודם, הפרטים שלך. הקלד את שמך, את מייל מד המרחק, ובחר את מפלס הדלק. הרכב כבר נבחר עבורך.",
+            gItem: "בדוק את זה עכשיו. אם זה תקין, הקש תקין. אם יש בעיה, הקש בעיה.",
+            gPhoto: "צלם את התמונה הזו עכשיו. הקש על כפתור צלם תמונה והשתמש במצלמה.",
+            gDamage: "אם מצאת נזק, צלם תמונת תקריב שלו. אם אין נזק, הקש אין נזק — דלג.",
+            gIssues: "האם מצאת בעיה, נזק או חשש? הקש כן או לא. אם כן, הקלד מה מצאת.",
+            gSig: "חתום עכשיו. הקלד את שמך המלא והקש חתום.",
+            gSubmit: "סיימת לבדוק. הקש שלח בדיקה כדי לשלוח את הדוח שלך.",
+            items: {
+              "fuel-wex": "הדלק נבדק — כרטיס WEX במשאית",
+              "lights": "אורות: פנסים קדמיים, אורות בלם, איתותים, אורות חירום",
+              "tires": "צמיגים וגלגלים: לחץ, חריצים, נזק, אומים, רזרבי",
+              "liftgate": "משטח ההרמה / הרמפה פועל כראוי ומתקפל בבטחה",
+              "brakes": "בלמים והיגוי מרגישים תקינים — בלם היד מחזיק",
+              "mirrors": "מראות, שמשה קדמית ומגבים — זכוכית נקייה, ללא סדקים שחוסמים את הראייה",
+              "horn-alarm": "צופר ואזעקת רוורס פועלים",
+              "leaks": "אין דליפות נוזלים — נבדק מתחת למשאית (שמן, נוזל קירור, דלק)",
+              "cargo": "אזור המטען נקי — עגלות, עגלת יד ורצועות על הסיפון ומאובטחות",
+              "walkaround": "סיור מלא הושלם — גוף, דלתות וסוגרים נבדקו"
+            }
+          },
+          "zh": {
+            title: "驾驶员车辆检查",
+            sub: "Blue Kangaroo Packoutz Baltimore & Metro D.C. — 请在出发前完成此检查。您签名的带照片报告将存入工作档案，您的领班技术员会收到已完成的确认。",
+            kJob: "工作编号", kCustomer: "客户", kLead: "领班技术员", kVehicle: "车辆", kAssigned: "指派人",
+            assignedTxt: "您的领班技术员已将此检查指派给您 — 完成它是您今天对该车辆的责任记录。",
+            hDriver: "驾驶员与车辆", hChecks: "检查清单", hPhotos: "照片 — 需要相机", hIssues: "发现的问题", hSig: "驾驶员签名",
+            lDriver: "您的姓名（驾驶员）", lVehicle: "车辆 / 卡车编号", lOdometer: "里程表（英里）", lFuel: "油量",
+            fuelSelect: "选择油量…", fuelLow: "低 — 需要加油",
+            vehicleNote: "由您的领班技术员指派 — 这是今天检查的车辆。您无法更改。",
+            phDriver: "您的全名", phOdometer: "例如 84,210",
+            progressNote: "未勾选的项目仍会出现在您的驾驶员报告中，标记为<strong>未完成</strong>。",
+            photoNote: "<strong>需要相机权限。</strong>点击每个“拍照”按钮，并在手机询问时允许相机访问。照片是驾驶员报告的一部分 — 没有必需的照片就无法提交检查。",
+            required: "必需", taken: "✓ 已拍", ifAny: "如有发现",
+            photoFront: "卡车前方", photoRear: "后部和升降台 / 坡道", photoOdometer: "仪表盘 / 里程表", photoDamage: "损坏 / 问题特写",
+            takePhoto: "📷 拍照",
+            photoCount: "已拍 {taken} 张，共需 3 张", dmgAttached: " · 已附损坏照片",
+            issuesQ: "您是否发现任何问题、损坏或隐患？", yes: "是", no: "否",
+            issuesLabel: "描述问题 — 是什么、在哪里、有多严重", issuesPh: "描述问题…",
+            sigAttest: "我确认我亲自检查了这辆车，照片是今天拍的这辆车，我发现的任何问题都已在上面报告。",
+            sigLabel: "签名 — 输入您的全名", sigPh: "全名", sign: "签名", clearSign: "清除并重新签名",
+            notSigned: "尚未签名。", signedBy: "由 {name} 签名 — {when}",
+            submit: "提交检查", back: "返回领班技术员清单",
+            submitNote: "提交后会生成您单独的驾驶员车辆检查报告（带照片）和一个确认码。请将确认码交给您的领班技术员 — 他们会将其记录在清单上，向办公室确认检查已完成。",
+            cTitle: "检查完成", cCodeLabel: "确认码 — 请交给您的领班技术员",
+            cDriver: "驾驶员", cJob: "工作", cResult: "结果", cPhotos: "照片", cCompleted: "完成时间", cReport: "报告",
+            cAttached: "已附 {n} 张", openPdf: "打开驾驶员报告 PDF", textLead: "短信确认给领班技术员", doneBtn: "完成",
+            confirmSent: "您的驾驶员报告（带照片）已发送到工作档案。请将此确认码交给您的领班技术员 — 他们会将其记录在清单上以确认完成。",
+            confirmQueued: "您的驾驶员报告（带照片）已保存在此手机上，连接恢复后会自动发送。现在就将此确认码交给您的领班技术员 — 他们会将其记录在清单上以确认完成。",
+            sentToFile: "已发送到工作档案", queued: "已排队 — 恢复在线后发送",
+            cNote: "您的领班技术员将此确认码记录在清单上以确认完成 — 您签名的报告和照片是您的责任记录，他们的确认是他们的领导记录。",
+            errNameFirst: "请先输入您的姓名（驾驶员）。",
+            errPhotos: "照片是必需的 — 提交前请拍摄前方、后部/升降台和仪表盘照片（允许相机访问）。",
+            errIssues: "请回答问题 — 您是否发现任何问题、损坏或隐患？",
+            errDescribe: "提交前请描述您发现的问题。",
+            errSign: "提交前请签名（输入您的全名并点击签名）。",
+            errSignName: "请输入您的全名以签署检查。",
+            smsSuffixA: " 检查（需要照片）：",
+            smsSuffixB: " 完成后您会收到一个给领班技术员的确认码。",
+            cSms: "您好，我的车辆检查已完成。驾驶员：{driver} · 工作：{job} · 结果：{result} · 照片：{photos} 张已附在我的驾驶员报告中 · 确认码：{code} · 完成时间：{time}。请将确认码记录在清单上以确认。",
+            gListen: "收听", gStep: "第 {x} 步，共 {y} 步", gOk: "✓ 正常", gProblem: "✗ 有问题", gNext: "下一步 →", gBack: "← 返回", gSkip: "无损坏 — 跳过", gTextSize: "文字大小",
+            gInfo: "首先，您的信息。输入您的姓名、里程表英里数，并选择油量。车辆已经为您选好。",
+            gItem: "现在检查这一项。如果正常，点击正常。如果有问题，点击有问题。",
+            gPhoto: "现在拍这张照片。点击拍照按钮并使用相机。",
+            gDamage: "如果发现损坏，请拍一张特写照片。如果没有损坏，点击无损坏 — 跳过。",
+            gIssues: "您是否发现任何问题、损坏或隐患？点击是或否。如果是，请输入您发现的问题。",
+            gSig: "现在签名。输入您的全名并点击签名。",
+            gSubmit: "您已检查完毕。点击提交检查以发送您的报告。",
+            items: {
+              "fuel-wex": "已检查燃油 — WEX 卡在卡车内",
+              "lights": "灯光：大灯、刹车灯、转向灯、危险灯",
+              "tires": "轮胎和车轮：气压、胎纹、损坏、螺母、备胎",
+              "liftgate": "升降台 / 坡道运行正常且收起牢固",
+              "brakes": "刹车和转向感觉正常 — 手刹有效",
+              "mirrors": "后视镜、挡风玻璃和雨刮 — 玻璃干净，无遮挡视线的裂纹",
+              "horn-alarm": "喇叭和倒车警报工作正常",
+              "leaks": "无液体泄漏 — 已检查卡车底部（机油、冷却液、燃油）",
+              "cargo": "货厢干净 — 手推车、平板车和绑带都在车上并已固定",
+              "walkaround": "已完成全面绕车检查 — 车身、车门和锁扣已检查"
+            }
+          },
+          "it": {
+            title: "Ispezione veicolo — autista",
+            sub: "Blue Kangaroo Packoutz Baltimore & Metro D.C. — completa questa ispezione prima di partire. Il tuo rapporto firmato con le foto va nel fascicolo del lavoro e il tuo Lead Tech riceve la conferma che è stata completata.",
+            kJob: "Numero lavoro", kCustomer: "Cliente", kLead: "Lead Tech", kVehicle: "Veicolo", kAssigned: "Assegnata da",
+            assignedTxt: "Il tuo Lead Tech ti ha assegnato questa ispezione — completarla è la tua registrazione di responsabilità per questo veicolo oggi.",
+            hDriver: "Autista e veicolo", hChecks: "Lista di ispezione", hPhotos: "Foto — fotocamera richiesta", hIssues: "Problemi trovati", hSig: "Firma dell'autista",
+            lDriver: "Il tuo nome (autista)", lVehicle: "Veicolo / ID camion", lOdometer: "Contachilometri (miglia)", lFuel: "Livello carburante",
+            fuelSelect: "Seleziona il livello di carburante…", fuelLow: "Basso — serve carburante",
+            vehicleNote: "Assegnato dal tuo Lead Tech — questo è il veicolo per l'ispezione di oggi. Non puoi cambiarlo.",
+            phDriver: "Il tuo nome completo", phOdometer: "es. 84.210",
+            progressNote: "Le voci non spuntate appaiono comunque nel tuo Rapporto Autista, segnate <strong>NON FATTO</strong>.",
+            photoNote: "<strong>È richiesto l'accesso alla fotocamera.</strong> Tocca ogni pulsante “Scatta foto” e consenti l'accesso alla fotocamera quando il telefono lo chiede. Le foto fanno parte del Rapporto Autista — l'ispezione non può essere inviata senza le foto richieste.",
+            required: "Richiesta", taken: "✓ Scattata", ifAny: "Se hai trovato qualcosa",
+            photoFront: "Fronte del camion", photoRear: "Retro e piattaforma / rampa", photoOdometer: "Cruscotto / contachilometri", photoDamage: "Primo piano del danno / problema",
+            takePhoto: "📷 Scatta foto",
+            photoCount: "{taken} di 3 foto richieste scattate", dmgAttached: " · foto del danno allegata",
+            issuesQ: "Hai trovato problemi, danni o preoccupazioni?", yes: "Sì", no: "No",
+            issuesLabel: "Descrivi il problema — cosa, dove e quanto è grave", issuesPh: "Descrivi il problema…",
+            sigAttest: "Confermo di aver ispezionato personalmente questo veicolo, che le foto sono di questo veicolo scattate oggi e che tutto ciò che ho trovato è riportato sopra.",
+            sigLabel: "Firma — scrivi il tuo nome completo", sigPh: "Nome completo", sign: "Firma", clearSign: "Cancella e firma di nuovo",
+            notSigned: "Non ancora firmato.", signedBy: "Firmato da {name} — {when}",
+            submit: "Invia ispezione", back: "Torna alla lista del Lead Tech",
+            submitNote: "L'invio crea il tuo Rapporto di Ispezione Veicolo separato (con foto) e un codice di conferma. Dai il codice al tuo Lead Tech — lo registra nella lista, il che conferma all'ufficio che l'ispezione è stata completata.",
+            cTitle: "Ispezione completata", cCodeLabel: "Codice di conferma — dallo al tuo Lead Tech",
+            cDriver: "Autista", cJob: "Lavoro", cResult: "Risultato", cPhotos: "Foto", cCompleted: "Completata", cReport: "Rapporto",
+            cAttached: "{n} allegate", openPdf: "Apri il PDF del Rapporto Autista", textLead: "Invia conferma via SMS al Lead Tech", doneBtn: "Fatto",
+            confirmSent: "Il tuo Rapporto Autista (con foto) è stato inviato al fascicolo del lavoro. Dai questo codice al tuo Lead Tech — lo registra nella lista per confermare il completamento.",
+            confirmQueued: "Il tuo Rapporto Autista (con foto) è salvato su questo telefono e si invierà da solo quando tornerà la connessione. Dai subito questo codice al tuo Lead Tech — lo registra nella lista per confermare il completamento.",
+            sentToFile: "Inviato al fascicolo del lavoro", queued: "In coda — si invia al ritorno della connessione",
+            cNote: "Il tuo Lead Tech registra questo codice nella lista per confermare il completamento — il tuo rapporto firmato e le tue foto sono la tua registrazione di responsabilità, e la sua conferma è la sua registrazione di leadership.",
+            errNameFirst: "Inserisci prima il tuo nome (autista).",
+            errPhotos: "Le foto sono richieste — scatta le foto del fronte, del retro / piattaforma e del cruscotto (consenti l'accesso alla fotocamera) prima di inviare.",
+            errIssues: "Rispondi alla domanda sui problemi — hai trovato problemi, danni o preoccupazioni?",
+            errDescribe: "Descrivi il problema che hai trovato prima di inviare.",
+            errSign: "Firma l'ispezione (scrivi il tuo nome completo e tocca Firma) prima di inviare.",
+            errSignName: "Scrivi il tuo nome completo per firmare l'ispezione.",
+            smsSuffixA: " Ispezione (foto richieste): ",
+            smsSuffixB: " Alla fine riceverai un codice di conferma per il tuo Lead Tech.",
+            cSms: "Ciao, la mia ispezione del veicolo è COMPLETA. Autista: {driver} · Lavoro: {job} · Risultato: {result} · Foto: {photos} allegate al mio Rapporto Autista · Codice di conferma: {code} · Completata: {time}. Per favore registra il codice nella lista per confermare.",
+            gListen: "Ascolta", gStep: "Passo {x} di {y}", gOk: "✓ OK", gProblem: "✗ Problema", gNext: "Avanti →", gBack: "← Indietro", gSkip: "Nessun danno — salta", gTextSize: "Dimensione testo",
+            gInfo: "Prima, le tue informazioni. Scrivi il tuo nome, le miglia del contachilometri e scegli il livello di carburante. Il veicolo è già scelto per te.",
+            gItem: "Controlla questo adesso. Se va bene, tocca OK. Se c'è un problema, tocca Problema.",
+            gPhoto: "Scatta questa foto adesso. Tocca il pulsante Scatta foto e usa la fotocamera.",
+            gDamage: "Se hai trovato un danno, scatta una foto da vicino. Se non c'è danno, tocca Nessun danno — salta.",
+            gIssues: "Hai trovato problemi, danni o preoccupazioni? Tocca Sì o No. Se sì, scrivi cosa hai trovato.",
+            gSig: "Firma adesso. Scrivi il tuo nome completo e tocca Firma.",
+            gSubmit: "Hai finito di controllare. Tocca Invia ispezione per mandare il tuo rapporto.",
+            items: {
+              "fuel-wex": "Carburante controllato — carta WEX nel camion",
+              "lights": "Luci: fari, luci di stop, frecce, emergenza",
+              "tires": "Pneumatici e ruote: pressione, battistrada, danni, dadi, ruota di scorta",
+              "liftgate": "La piattaforma / rampa funziona correttamente e si chiude in sicurezza",
+              "brakes": "Freni e sterzo normali — il freno a mano tiene",
+              "mirrors": "Specchietti, parabrezza e tergicristalli — vetro pulito, senza crepe che bloccano la vista",
+              "horn-alarm": "Clacson e allarme di retromarcia funzionano",
+              "leaks": "Nessuna perdita di liquidi — controllato sotto il camion (olio, refrigerante, carburante)",
+              "cargo": "Area di carico pulita — carrelli, carrello a mano e cinghie a bordo e fissati",
+              "walkaround": "Giro completo completato — carrozzeria, porte e chiusure controllate"
+            }
+          },
+          "fr": {
+            title: "Inspection du véhicule — chauffeur",
+            sub: "Blue Kangaroo Packoutz Baltimore & Metro D.C. — terminez cette inspection avant de partir. Votre rapport signé avec photos va dans le dossier du travail, et votre Lead Tech reçoit la confirmation qu'elle a été terminée.",
+            kJob: "Numéro de travail", kCustomer: "Client", kLead: "Lead Tech", kVehicle: "Véhicule", kAssigned: "Attribuée par",
+            assignedTxt: "Votre Lead Tech vous a attribué cette inspection — la terminer est votre registre de responsabilité pour ce véhicule aujourd'hui.",
+            hDriver: "Chauffeur et véhicule", hChecks: "Liste d'inspection", hPhotos: "Photos — caméra requise", hIssues: "Problèmes trouvés", hSig: "Signature du chauffeur",
+            lDriver: "Votre nom (chauffeur)", lVehicle: "Véhicule / ID du camion", lOdometer: "Compteur (miles)", lFuel: "Niveau de carburant",
+            fuelSelect: "Sélectionnez le niveau de carburant…", fuelLow: "Bas — carburant nécessaire",
+            vehicleNote: "Attribué par votre Lead Tech — c'est le véhicule pour l'inspection d'aujourd'hui. Vous ne pouvez pas le changer.",
+            phDriver: "Votre nom complet", phOdometer: "ex. 84 210",
+            progressNote: "Les éléments non cochés apparaissent quand même dans votre Rapport Chauffeur, marqués <strong>NON FAIT</strong>.",
+            photoNote: "<strong>L'accès à la caméra est requis.</strong> Touchez chaque bouton « Prendre une photo » et autorisez l'accès à la caméra quand votre téléphone le demande. Les photos font partie du Rapport Chauffeur — l'inspection ne peut pas être envoyée sans les photos requises.",
+            required: "Requise", taken: "✓ Prise", ifAny: "Si vous en avez trouvé",
+            photoFront: "Avant du camion", photoRear: "Arrière et hayon / rampe", photoOdometer: "Tableau de bord / compteur", photoDamage: "Gros plan du dommage / problème",
+            takePhoto: "📷 Prendre une photo",
+            photoCount: "{taken} photo(s) requise(s) sur 3 prise(s)", dmgAttached: " · photo du dommage jointe",
+            issuesQ: "Avez-vous trouvé un problème, un dommage ou une préoccupation ?", yes: "Oui", no: "Non",
+            issuesLabel: "Décrivez le problème — quoi, où et quelle gravité", issuesPh: "Décrivez le problème…",
+            sigAttest: "Je confirme que j'ai personnellement inspecté ce véhicule, que les photos sont de ce véhicule prises aujourd'hui et que tout ce que j'ai trouvé est signalé ci-dessus.",
+            sigLabel: "Signature — tapez votre nom complet", sigPh: "Nom complet", sign: "Signer", clearSign: "Effacer et re-signer",
+            notSigned: "Pas encore signé.", signedBy: "Signé par {name} — {when}",
+            submit: "Envoyer l'inspection", back: "Retour à la liste du Lead Tech",
+            submitNote: "L'envoi crée votre Rapport d'Inspection du Véhicule séparé (avec photos) et un code de confirmation. Donnez le code à votre Lead Tech — il l'enregistre dans la liste, ce qui confirme au bureau que l'inspection a été terminée.",
+            cTitle: "Inspection terminée", cCodeLabel: "Code de confirmation — donnez-le à votre Lead Tech",
+            cDriver: "Chauffeur", cJob: "Travail", cResult: "Résultat", cPhotos: "Photos", cCompleted: "Terminée", cReport: "Rapport",
+            cAttached: "{n} jointe(s)", openPdf: "Ouvrir le PDF du Rapport Chauffeur", textLead: "Envoyer la confirmation par SMS au Lead Tech", doneBtn: "Terminé",
+            confirmSent: "Votre Rapport Chauffeur (avec photos) a été envoyé au dossier du travail. Donnez ce code à votre Lead Tech — il l'enregistre dans la liste pour confirmer l'achèvement.",
+            confirmQueued: "Votre Rapport Chauffeur (avec photos) est enregistré sur ce téléphone et s'enverra tout seul quand la connexion reviendra. Donnez ce code à votre Lead Tech maintenant — il l'enregistre dans la liste pour confirmer l'achèvement.",
+            sentToFile: "Envoyé au dossier du travail", queued: "En file — s'envoie au retour de la connexion",
+            cNote: "Votre Lead Tech enregistre ce code dans la liste pour confirmer l'achèvement — votre rapport signé et vos photos sont votre registre de responsabilité, et sa confirmation est son registre de leadership.",
+            errNameFirst: "Entrez d'abord votre nom (chauffeur).",
+            errPhotos: "Les photos sont requises — prenez les photos de l'avant, de l'arrière / hayon et du tableau de bord (autorisez l'accès à la caméra) avant d'envoyer.",
+            errIssues: "Répondez à la question sur les problèmes — avez-vous trouvé un problème, un dommage ou une préoccupation ?",
+            errDescribe: "Décrivez le problème que vous avez trouvé avant d'envoyer.",
+            errSign: "Signez l'inspection (tapez votre nom complet et touchez Signer) avant d'envoyer.",
+            errSignName: "Tapez votre nom complet pour signer l'inspection.",
+            smsSuffixA: " Inspection (photos requises) : ",
+            smsSuffixB: " À la fin, vous recevrez un code de confirmation pour votre Lead Tech.",
+            cSms: "Bonjour, mon inspection du véhicule est TERMINÉE. Chauffeur : {driver} · Travail : {job} · Résultat : {result} · Photos : {photos} jointes à mon Rapport Chauffeur · Code de confirmation : {code} · Terminée : {time}. Veuillez enregistrer le code dans la liste pour confirmer.",
+            gListen: "Écouter", gStep: "Étape {x} sur {y}", gOk: "✓ OK", gProblem: "✗ Problème", gNext: "Suivant →", gBack: "← Retour", gSkip: "Aucun dommage — passer", gTextSize: "Taille du texte",
+            gInfo: "D'abord, vos informations. Tapez votre nom, les miles du compteur et choisissez le niveau de carburant. Le véhicule est déjà choisi pour vous.",
+            gItem: "Vérifiez ceci maintenant. Si c'est bon, touchez OK. S'il y a un problème, touchez Problème.",
+            gPhoto: "Prenez cette photo maintenant. Touchez le bouton Prendre une photo et utilisez la caméra.",
+            gDamage: "Si vous avez trouvé un dommage, prenez une photo en gros plan. S'il n'y a aucun dommage, touchez Aucun dommage — passer.",
+            gIssues: "Avez-vous trouvé un problème, un dommage ou une préoccupation ? Touchez Oui ou Non. Si oui, tapez ce que vous avez trouvé.",
+            gSig: "Signez maintenant. Tapez votre nom complet et touchez Signer.",
+            gSubmit: "Vous avez fini de vérifier. Touchez Envoyer l'inspection pour envoyer votre rapport.",
+            items: {
+              "fuel-wex": "Carburant vérifié — carte WEX dans le camion",
+              "lights": "Feux : phares, feux de freinage, clignotants, détresse",
+              "tires": "Pneus et roues : pression, bande de roulement, dommages, écrous, roue de secours",
+              "liftgate": "Le hayon / la rampe fonctionne correctement et se range en sécurité",
+              "brakes": "Freins et direction normaux — le frein de stationnement tient",
+              "mirrors": "Rétroviseurs, pare-brise et essuie-glaces — vitre propre, sans fissures bloquant la vue",
+              "horn-alarm": "Le klaxon et l'alarme de recul fonctionnent",
+              "leaks": "Aucune fuite de liquide — vérifié sous le camion (huile, liquide de refroidissement, carburant)",
+              "cargo": "Zone de chargement propre — diables, chariot à main et sangles à bord et fixés",
+              "walkaround": "Tour complet terminé — carrosserie, portes et fermetures vérifiées"
+            }
+          },
+          "pt": {
+            title: "Inspeção do veículo — motorista",
+            sub: "Blue Kangaroo Packoutz Baltimore & Metro D.C. — complete esta inspeção antes de sair. Seu relatório assinado com fotos vai para o arquivo do trabalho, e seu Lead Tech recebe a confirmação de que foi concluída.",
+            kJob: "Número do trabalho", kCustomer: "Cliente", kLead: "Lead Tech", kVehicle: "Veículo", kAssigned: "Atribuído por",
+            assignedTxt: "Seu Lead Tech atribuiu esta inspeção a você — concluí-la é seu registro de responsabilidade por este veículo hoje.",
+            hDriver: "Motorista e veículo", hChecks: "Lista de inspeção", hPhotos: "Fotos — câmera necessária", hIssues: "Problemas encontrados", hSig: "Assinatura do motorista",
+            lDriver: "Seu nome (motorista)", lVehicle: "Veículo / ID do caminhão", lOdometer: "Hodômetro (milhas)", lFuel: "Nível de combustível",
+            fuelSelect: "Selecione o nível de combustível…", fuelLow: "Baixo — precisa de combustível",
+            vehicleNote: "Atribuído pelo seu Lead Tech — este é o veículo da inspeção de hoje. Você não pode mudá-lo.",
+            phDriver: "Seu nome completo", phOdometer: "ex. 84.210",
+            progressNote: "Os itens não marcados ainda aparecem no seu Relatório do Motorista, marcados <strong>NÃO FEITO</strong>.",
+            photoNote: "<strong>É necessário acesso à câmera.</strong> Toque em cada botão “Tirar foto” e permita o acesso à câmera quando o telefone pedir. As fotos fazem parte do Relatório do Motorista — a inspeção não pode ser enviada sem as fotos necessárias.",
+            required: "Necessária", taken: "✓ Tirada", ifAny: "Se você encontrou algum",
+            photoFront: "Frente do caminhão", photoRear: "Traseira e plataforma / rampa", photoOdometer: "Painel / hodômetro", photoDamage: "Close do dano / problema",
+            takePhoto: "📷 Tirar foto",
+            photoCount: "{taken} de 3 fotos necessárias tiradas", dmgAttached: " · foto do dano anexada",
+            issuesQ: "Você encontrou algum problema, dano ou preocupação?", yes: "Sim", no: "Não",
+            issuesLabel: "Descreva o problema — o quê, onde e quão grave", issuesPh: "Descreva o problema…",
+            sigAttest: "Confirmo que inspecionei pessoalmente este veículo, que as fotos são deste veículo tiradas hoje e que tudo o que encontrei está relatado acima.",
+            sigLabel: "Assinatura — digite seu nome completo", sigPh: "Nome completo", sign: "Assinar", clearSign: "Limpar e assinar de novo",
+            notSigned: "Ainda não assinado.", signedBy: "Assinado por {name} — {when}",
+            submit: "Enviar inspeção", back: "Voltar à lista do Lead Tech",
+            submitNote: "Ao enviar, é criado seu Relatório de Inspeção do Veículo separado (com fotos) e um código de confirmação. Dê o código ao seu Lead Tech — ele o registra na lista, o que confirma ao escritório que a inspeção foi concluída.",
+            cTitle: "Inspeção concluída", cCodeLabel: "Código de confirmação — dê ao seu Lead Tech",
+            cDriver: "Motorista", cJob: "Trabalho", cResult: "Resultado", cPhotos: "Fotos", cCompleted: "Concluída", cReport: "Relatório",
+            cAttached: "{n} anexadas", openPdf: "Abrir o PDF do Relatório do Motorista", textLead: "Enviar confirmação por texto ao Lead Tech", doneBtn: "Pronto",
+            confirmSent: "Seu Relatório do Motorista (com fotos) foi enviado ao arquivo do trabalho. Dê este código ao seu Lead Tech — ele o registra na lista para confirmar a conclusão.",
+            confirmQueued: "Seu Relatório do Motorista (com fotos) está salvo neste telefone e será enviado sozinho quando a conexão voltar. Dê este código ao seu Lead Tech agora — ele o registra na lista para confirmar a conclusão.",
+            sentToFile: "Enviado ao arquivo do trabalho", queued: "Na fila — envia quando a conexão voltar",
+            cNote: "Seu Lead Tech registra este código na lista para confirmar a conclusão — seu relatório assinado e suas fotos são seu registro de responsabilidade, e a confirmação dele é seu registro de liderança.",
+            errNameFirst: "Digite primeiro seu nome (motorista).",
+            errPhotos: "As fotos são necessárias — tire as fotos da frente, da traseira / plataforma e do painel (permita o acesso à câmera) antes de enviar.",
+            errIssues: "Responda à pergunta sobre problemas — você encontrou algum problema, dano ou preocupação?",
+            errDescribe: "Descreva o problema que você encontrou antes de enviar.",
+            errSign: "Assine a inspeção (digite seu nome completo e toque em Assinar) antes de enviar.",
+            errSignName: "Digite seu nome completo para assinar a inspeção.",
+            smsSuffixA: " Inspeção (fotos necessárias): ",
+            smsSuffixB: " Ao terminar, você receberá um código de confirmação para seu Lead Tech.",
+            cSms: "Olá, minha inspeção do veículo está COMPLETA. Motorista: {driver} · Trabalho: {job} · Resultado: {result} · Fotos: {photos} anexadas ao meu Relatório do Motorista · Código de confirmação: {code} · Concluída: {time}. Por favor, registre o código na lista para confirmar.",
+            gListen: "Ouvir", gStep: "Passo {x} de {y}", gOk: "✓ OK", gProblem: "✗ Problema", gNext: "Próximo →", gBack: "← Voltar", gSkip: "Sem dano — pular", gTextSize: "Tamanho do texto",
+            gInfo: "Primeiro, suas informações. Digite seu nome, as milhas do hodômetro e escolha o nível de combustível. O veículo já está escolhido para você.",
+            gItem: "Verifique isto agora. Se estiver bom, toque em OK. Se houver um problema, toque em Problema.",
+            gPhoto: "Tire esta foto agora. Toque no botão Tirar foto e use a câmera.",
+            gDamage: "Se você encontrou dano, tire uma foto de perto dele. Se não houver dano, toque em Sem dano — pular.",
+            gIssues: "Você encontrou algum problema, dano ou preocupação? Toque em Sim ou Não. Se sim, digite o que encontrou.",
+            gSig: "Assine agora. Digite seu nome completo e toque em Assinar.",
+            gSubmit: "Você terminou de verificar. Toque em Enviar inspeção para mandar seu relatório.",
+            items: {
+              "fuel-wex": "Combustível verificado — cartão WEX no caminhão",
+              "lights": "Luzes: faróis, luzes de freio, setas, pisca-alerta",
+              "tires": "Pneus e rodas: pressão, banda de rodagem, danos, porcas, estepe",
+              "liftgate": "A plataforma / rampa funciona corretamente e trava com segurança",
+              "brakes": "Freios e direção normais — o freio de mão segura",
+              "mirrors": "Espelhos, para-brisa e limpadores — vidro limpo, sem rachaduras bloqueando a visão",
+              "horn-alarm": "Buzina e alarme de ré funcionam",
+              "leaks": "Sem vazamentos de líquidos — verificado embaixo do caminhão (óleo, líquido de arrefecimento, combustível)",
+              "cargo": "Área de carga limpa — carrinhos, carrinho de mão e cintas a bordo e presas",
+              "walkaround": "Volta completa concluída — carroceria, portas e travas verificadas"
+            }
+          }
+        };
+        function dpStr(lang, key) {
+          var d = DP_STRINGS[lang] || DP_STRINGS.en;
+          return (d && d[key] !== undefined) ? d[key] : (DP_STRINGS.en[key] || key);
+        }
+        function dpItemStr(lang, key) {
+          var d = DP_STRINGS[lang] || DP_STRINGS.en;
+          if (d && d.items && d.items[key]) { return d.items[key]; }
+          return DP_STRINGS.en.items[key] || key;
         }
         // Type-dependent label: this progress photo is ONE task
         // (data-key "progress-photo-assembling") whose wording
@@ -3617,19 +4299,35 @@
           if (driver) { q.push("driver=" + encodeURIComponent(driver)); }
           if (vehicleLabel) { q.push("vehicle=" + encodeURIComponent(vehicleLabel.split(" ")[0])); }
           if (lead) { q.push("lead=" + encodeURIComponent(lead)); }
+          // Per-driver settings (Juan's panel): the driver's
+          // predetermined language always rides in the link; the
+          // assistance flags ride too — assist=1 turns on the
+          // guided audio mode (read-aloud + highlights bundled),
+          // hl=1 turns on highlights alone. A driver with neither
+          // flag gets the normal portal, unchanged.
+          if (driver) {
+            var dst = driverSetting(driver);
+            if (dst.lang) { q.push("dlang=" + encodeURIComponent(dst.lang)); }
+            if (dst.assist) { q.push("assist=1"); }
+            else if (dst.highlights) { q.push("hl=1"); }
+          }
           return PORTAL_BASE_URL + "?" + q.join("&");
         }
         function buildPortalUrl() { return buildPortalUrlFor(vehicleSlots[0].driver, vehicleSlots[0].vehicle); }
         function buildInspSmsHrefFor(driver, vehicleLabel) {
           if (!driver) { return "#"; }
-          var body = fmtTpl(t("inspTextBody"), { name: driver.split(" ")[0] });
+          // The text is a driver-facing message: it is written in
+          // the DRIVER's predetermined language (Juan's per-driver
+          // setting), not the lead's screen language.
+          var dlang = driverSetting(driver).lang || currentLang;
+          var body = fmtTpl(tFor(dlang, "inspTextBody"), { name: driver.split(" ")[0] });
           if (vehicleLabel) {
             var vParts = vehicleLabel.split(" — ");
             var vSms = (vParts.length === 2) ? vParts[0] + " (" + vParts[1] + ")" : vehicleLabel;
-            body += " " + t("csVehicle") + ": " + vSms + ".";
+            body += " " + tFor(dlang, "csVehicle") + ": " + vSms + ".";
           }
-          body += " Inspection (photos required): " + buildPortalUrlFor(driver, vehicleLabel) +
-            " You'll get a confirmation code at the end for your Lead Tech.";
+          body += dpStr(dlang, "smsSuffixA") + buildPortalUrlFor(driver, vehicleLabel) +
+            dpStr(dlang, "smsSuffixB");
           return "sms:?&body=" + encodeURIComponent(body);
         }
         function buildInspSmsHref() { return buildInspSmsHrefFor(vehicleSlots[0].driver, vehicleSlots[0].vehicle); }
@@ -3740,6 +4438,86 @@
         }
         refreshDriverOptions();
         refreshVehicleOptions();
+
+        /* ---------- Driver settings panel (Juan's controls) ----------
+           One row per driver in the roster: an Audio help toggle,
+           a Highlights toggle, and the driver's predetermined
+           language. Audio ON bundles the highlights (the
+           Highlights toggle shows on and locks while audio is on);
+           Highlights can be on alone. Changes persist per driver
+           (driverSettingsStore) and immediately rebuild every
+           slot's Text driver link / portal URL, since those carry
+           the driver's flags and language. */
+        function renderDriverSettingsPanel() {
+          var list = $("driver-settings-list");
+          if (!list) { return; }
+          list.innerHTML = "";
+          DRIVER_MATCH_ROSTER.forEach(function (name) {
+            var st = driverSetting(name);
+            var row = document.createElement("div");
+            row.className = "ds-row";
+            var nm = document.createElement("span");
+            nm.className = "ds-name";
+            nm.textContent = name;
+            row.appendChild(nm);
+            var toggles = document.createElement("span");
+            toggles.className = "ds-toggles";
+            function makeToggle(labelText, checked, disabled, onChange) {
+              var lab = document.createElement("label");
+              lab.className = "ds-assist";
+              var sw = document.createElement("span");
+              sw.className = "ds-switch";
+              var inp = document.createElement("input");
+              inp.type = "checkbox";
+              inp.checked = !!checked;
+              inp.disabled = !!disabled;
+              inp.setAttribute("aria-label", labelText + " — " + name);
+              inp.addEventListener("change", function () { onChange(inp.checked); });
+              sw.appendChild(inp);
+              lab.appendChild(sw);
+              var tx = document.createElement("span");
+              tx.textContent = labelText;
+              lab.appendChild(tx);
+              return lab;
+            }
+            toggles.appendChild(makeToggle("Audio help", st.assist, false, function (on) {
+              setDriverSetting(name, { assist: on });
+              renderDriverSettingsPanel();
+              syncInspTextBtn();
+            }));
+            // Highlights: bundled with audio — while audio is on,
+            // highlights show ON and the toggle is locked.
+            toggles.appendChild(makeToggle("Highlights", st.assist || st.highlights, st.assist, function (on) {
+              setDriverSetting(name, { highlights: on });
+              renderDriverSettingsPanel();
+              syncInspTextBtn();
+            }));
+            row.appendChild(toggles);
+            var sel = document.createElement("select");
+            sel.className = "ds-lang";
+            sel.setAttribute("aria-label", "Language — " + name);
+            DP_LANGS.forEach(function (l) {
+              var o = document.createElement("option");
+              o.value = l.code;
+              o.textContent = l.label;
+              sel.appendChild(o);
+            });
+            sel.value = st.lang;
+            sel.addEventListener("change", function () {
+              setDriverSetting(name, { lang: sel.value });
+              renderDriverSettingsPanel();
+              syncInspTextBtn();
+            });
+            row.appendChild(sel);
+            var badge = document.createElement("span");
+            badge.className = "ds-badge";
+            badge.hidden = !(st.assist || st.highlights);
+            badge.textContent = st.assist ? "Guided audio portal" : "Highlights portal";
+            row.appendChild(badge);
+            list.appendChild(row);
+          });
+        }
+        renderDriverSettingsPanel();
 
         /* ---------- Per-pair confirmation (slots 2–4) ----------
            Slot 1 keeps the original confirmation block and its
@@ -4288,7 +5066,10 @@
           var first = driver.split(" ")[0] || driver;
           var subject = "Vehicle Inspection - Job " + job + " - " + customer;
           var body;
-          if (String(currentLang || "en").toLowerCase().indexOf("es") === 0) {
+          // Same rule as the automatic email: the fallback message
+          // follows the DRIVER's predetermined language (Spanish
+          // body for a Spanish driver), not the app language.
+          if (String(driverSetting(driver).lang || "en").toLowerCase().indexOf("es") === 0) {
             body = "Hola " + first + ",\n\nTe toca hacer la inspección del vehículo del trabajo de hoy.\n\nTrabajo: " + job + " — " + customer + "\nVehículo: " + vehicle + "\nLead: " + lead + "\n\nCompleta tu inspección del vehículo (se requieren fotos) aquí:\n" + url + "\n\nCuando termines recibirás un código de confirmación — dáselo a tu Lead Tech.\n\n— Blue Kangaroo Packoutz";
           } else {
             body = "Hi " + first + ",\n\nYou are assigned to do the vehicle inspection for today's job.\n\nJob: " + job + " — " + customer + "\nVehicle: " + vehicle + "\nLead: " + lead + "\n\nPlease complete your Driver Inspection (photos required) here:\n" + url + "\n\nWhen you finish you will get a confirmation code — give it to your Lead Tech.\n\n— Blue Kangaroo Packoutz";
@@ -4462,6 +5243,7 @@
           if (driverEmailInFlightKeys[key]) { return; }
           var email = DRIVER_EMAILS[vehicleSlots[i].driver];
           if (!email) { renderDriverEmailStatusFor(i); return; }
+          var dst = driverSetting(vehicleSlots[i].driver);
           sendDriverEmail({
             action: "driver-email",
             job: $("f-job") ? $("f-job").value.trim() : "",
@@ -4471,7 +5253,14 @@
             lead: (typeof getLeadValue === "function") ? getLeadValue() : "",
             vehicle: slotVehicleUnit(i),
             portalUrl: buildPortalUrlFor(vehicleSlots[i].driver, vehicleSlots[i].vehicle),
-            lang: currentLang,
+            // The automatic email is driver-facing: it goes in the
+            // DRIVER's predetermined language, and carries their
+            // assistance flags so the bridge sends the same portal
+            // link the lead's text carries.
+            lang: dst.lang || currentLang,
+            driverLang: dst.lang || "",
+            assist: dst.assist ? 1 : 0,
+            highlights: guidedHighlightsOn(vehicleSlots[i].driver) ? 1 : 0,
             slot: i + 1
           }, key);
         }
@@ -7970,13 +8759,13 @@
             var slot = $("dp-slot-" + s.key);
             if (slot) { slot.classList.toggle("filled", !!dpPhotos[s.key]); }
             var req = slot ? slot.querySelector("[data-req-label]") : null;
-            if (req && s.required) { req.textContent = dpPhotos[s.key] ? "✓ Taken" : "Required"; }
+            if (req && s.required) { req.textContent = dpPhotos[s.key] ? dpStr(dpPortalLang || "en", "taken") : dpStr(dpPortalLang || "en", "required"); }
           });
           var count = $("dp-photo-count");
           if (count) {
             var taken = dpRequiredPhotosTaken();
-            count.textContent = taken + " of 3 required photos taken" +
-              (dpPhotos.damage ? " · damage photo attached" : "");
+            count.textContent = fmtTpl(dpStr(dpPortalLang || "en", "photoCount"), { taken: taken }) +
+              (dpPhotos.damage ? dpStr(dpPortalLang || "en", "dmgAttached") : "");
             count.classList.toggle("missing", taken < 3);
           }
         }
@@ -8054,8 +8843,8 @@
           var clearBtn = $("dp-btn-sig-clear");
           if (clearBtn) { clearBtn.classList.toggle("hidden", !signed); }
           statusEl.textContent = signed
-            ? "Signed by " + nameEl.value.trim() + " — " + fmtDateTime(dpSignedAt)
-            : "Not signed yet.";
+            ? fmtTpl(dpStr(dpPortalLang || "en", "signedBy"), { name: nameEl.value.trim(), when: fmtDateTime(dpSignedAt) })
+            : dpStr(dpPortalLang || "en", "notSigned");
           statusEl.className = signed ? "sig-status signed" : "sig-status";
         }
         var dpSignBtn = $("dp-btn-sign");
@@ -8063,7 +8852,7 @@
           dpSignBtn.addEventListener("click", function () {
             var nameEl = $("dp-sig-name");
             if (!nameEl || nameEl.value.trim() === "") {
-              showDpError("Type your full name to sign the inspection.");
+              showDpError(dpStr(dpPortalLang || "en", "errSignName"));
               if (nameEl) { try { nameEl.focus(); } catch (e) { /* ignore */ } }
               return;
             }
@@ -8374,6 +9163,348 @@
         }
         window.addEventListener("online", flushInspectionQueue);
 
+        /* ---------- Portal language + guided mode ----------
+           The portal renders in the DRIVER's predetermined
+           language (dpPortalLang), set from the portal link's
+           dlang param or Juan's per-driver setting — never from
+           the lead's screen language. Guided mode comes in two
+           forms, both driven by Juan's per-driver settings:
+             "audio"     — read-aloud (text-to-speech) PLUS the
+                           highlighted step-by-step walk (bundled:
+                           audio always brings highlights).
+             "highlight" — the highlighted step-by-step walk only,
+                           no audio (for a driver who can read but
+                           has a hard time seeing; the bar's
+                           text-size control is available in both
+                           forms).
+           In guided mode the current step is highlighted, later
+           steps are dimmed and locked, and the walk advances only
+           when the current step is complete. Drivers with neither
+           setting see the normal portal, untouched. */
+        var dpPortalLang = "en";
+        var dpGuidedMode = ""; // "", "audio", "highlight"
+        var dpAudioUnlocked = false;
+        var guidedSteps = [];
+        var guidedIdx = 0;
+        var guidedTimer = null;
+        var guidedItemState = {}; // dp key -> "ok" | "problem"
+        var guidedDamageSkipped = false;
+        var DP_TEXT_SIZE_KEY = "bkpackz-ltc:dp-text-size";
+        var dpTextSize = 0;
+        try {
+          var savedTs = parseInt(window.localStorage.getItem(DP_TEXT_SIZE_KEY) || "0", 10);
+          if (savedTs >= 0 && savedTs <= 2) { dpTextSize = savedTs; }
+        } catch (e) { /* storage unavailable */ }
+        function applyDpTextSize() {
+          var portal = $("driver-portal");
+          if (!portal) { return; }
+          portal.classList.toggle("dp-ts-1", dpTextSize === 1);
+          portal.classList.toggle("dp-ts-2", dpTextSize === 2);
+        }
+        function setDpTextSize(n) {
+          dpTextSize = Math.max(0, Math.min(2, n));
+          try { window.localStorage.setItem(DP_TEXT_SIZE_KEY, String(dpTextSize)); } catch (e) { /* best-effort */ }
+          applyDpTextSize();
+        }
+        function dpSetText(id, txt) { var el = $(id); if (el) { el.textContent = txt; } }
+        function applyPortalLanguage(lang) {
+          if (!DP_STRINGS[lang]) { lang = "en"; }
+          dpPortalLang = lang;
+          var L = function (k) { return dpStr(lang, k); };
+          dpSetText("dp-title", L("title"));
+          dpSetText("dp-sub", L("sub"));
+          dpSetText("dp-k-job", L("kJob"));
+          dpSetText("dp-k-customer", L("kCustomer"));
+          dpSetText("dp-k-lead", L("kLead"));
+          dpSetText("dp-k-vehicle", L("kVehicle"));
+          dpSetText("dp-k-assigned", L("kAssigned"));
+          dpSetText("dp-v-assigned", L("assignedTxt"));
+          dpSetText("dp-h-driver", L("hDriver"));
+          dpSetText("dp-h-checks", L("hChecks"));
+          dpSetText("dp-h-photos", L("hPhotos"));
+          dpSetText("dp-h-issues", L("hIssues"));
+          dpSetText("dp-h-sig", L("hSig"));
+          var setLabel = function (forId, txt) {
+            var lab = document.querySelector('label[for="' + forId + '"]');
+            if (lab) { lab.textContent = txt; }
+          };
+          setLabel("dp-driver", L("lDriver"));
+          setLabel("dp-vehicle", L("lVehicle"));
+          setLabel("dp-odometer", L("lOdometer"));
+          setLabel("dp-fuel", L("lFuel"));
+          setLabel("dp-issues-text", L("issuesLabel"));
+          setLabel("dp-sig-name", L("sigLabel"));
+          var drv = $("dp-driver"); if (drv) { drv.setAttribute("placeholder", L("phDriver")); }
+          var odo = $("dp-odometer"); if (odo) { odo.setAttribute("placeholder", L("phOdometer")); }
+          var vehNote = $("dp-vehicle-note"); if (vehNote) { vehNote.textContent = L("vehicleNote"); }
+          var fuel = $("dp-fuel");
+          if (fuel) {
+            if (fuel.options[0]) { fuel.options[0].textContent = L("fuelSelect"); }
+            for (var fi = 0; fi < fuel.options.length; fi++) {
+              if (fuel.options[fi].value === "Low — needs fuel") { fuel.options[fi].textContent = L("fuelLow"); }
+            }
+          }
+          var pn = $("dp-progress-note"); if (pn) { pn.innerHTML = L("progressNote"); }
+          var phn = $("dp-photo-note"); if (phn) { phn.innerHTML = L("photoNote"); }
+          var slotLabels = { front: "photoFront", rear: "photoRear", odometer: "photoOdometer", damage: "photoDamage" };
+          Object.keys(slotLabels).forEach(function (k) {
+            var slot = $("dp-slot-" + k);
+            if (!slot) { return; }
+            var lab = slot.querySelector(".dp-photo-label");
+            if (lab) { lab.textContent = L(slotLabels[k]); }
+            var btn = slot.querySelector("[data-photo-btn]");
+            if (btn) { btn.textContent = L("takePhoto") + " — " + L(slotLabels[k]); }
+          });
+          var dmgReq = document.querySelector("#dp-slot-damage [data-req-label]");
+          if (dmgReq) { dmgReq.textContent = L("ifAny"); }
+          document.querySelectorAll("#dp-checks input[type='checkbox'][data-dp-key]").forEach(function (b) {
+            var lab = b.closest("label");
+            var txt = lab ? lab.querySelector(".txt") : null;
+            if (txt) { txt.textContent = dpItemStr(lang, b.getAttribute("data-dp-key")); }
+          });
+          dpSetText("dp-issues-q", L("issuesQ"));
+          dpSetText("dp-issues-yes", L("yes"));
+          dpSetText("dp-issues-no", L("no"));
+          var itx = $("dp-issues-text"); if (itx) { itx.setAttribute("placeholder", L("issuesPh")); }
+          dpSetText("dp-sig-attest", L("sigAttest"));
+          var sgn = $("dp-sig-name"); if (sgn) { sgn.setAttribute("placeholder", L("sigPh")); }
+          dpSetText("dp-btn-sign", L("sign"));
+          dpSetText("dp-btn-sig-clear", L("clearSign"));
+          dpSetText("dp-btn-submit", L("submit"));
+          dpSetText("dp-btn-close", L("back"));
+          dpSetText("dp-submit-note", L("submitNote"));
+          dpSetText("dp-c-title", L("cTitle"));
+          dpSetText("dp-c-code-label", L("cCodeLabel"));
+          dpSetText("dp-ck-driver", L("cDriver"));
+          dpSetText("dp-ck-job", L("cJob"));
+          dpSetText("dp-ck-result", L("cResult"));
+          dpSetText("dp-ck-photos", L("cPhotos"));
+          dpSetText("dp-ck-time", L("cCompleted"));
+          dpSetText("dp-ck-sent", L("cReport"));
+          dpSetText("dp-btn-download", L("openPdf"));
+          dpSetText("dp-btn-text-lead", L("textLead"));
+          dpSetText("dp-btn-done", L("doneBtn"));
+          dpSetText("dp-c-note", L("cNote"));
+          // Guided bar chrome.
+          dpSetText("dp-g-listen-label", L("gListen"));
+          dpSetText("dp-g-ok", L("gOk"));
+          dpSetText("dp-g-problem", L("gProblem"));
+          dpSetText("dp-g-next", L("gNext"));
+          dpSetText("dp-g-back", L("gBack"));
+          dpSetText("dp-g-skip", L("gSkip"));
+          dpSetText("dp-g-ts-label", L("gTextSize"));
+          dpUpdatePhotoUI();
+          updateDpSigUI();
+          if (dpGuidedMode) { renderGuidedStep(false); }
+        }
+
+        function dpSpeak(text) {
+          if (dpGuidedMode !== "audio" || !dpAudioUnlocked) { return; }
+          if (!text || typeof window === "undefined" || !("speechSynthesis" in window)) { return; }
+          try {
+            window.speechSynthesis.cancel();
+            var u = new SpeechSynthesisUtterance(text);
+            var bcp = dpBcp47(dpPortalLang);
+            u.lang = bcp;
+            u.rate = 0.98;
+            var voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+            var prefix = bcp.split("-")[0].toLowerCase();
+            for (var vi = 0; vi < voices.length; vi++) {
+              if (voices[vi].lang && voices[vi].lang.toLowerCase().indexOf(prefix) === 0) { u.voice = voices[vi]; break; }
+            }
+            window.speechSynthesis.speak(u);
+          } catch (e) { /* speech is best-effort */ }
+        }
+        function dpStopSpeaking() {
+          try { if ("speechSynthesis" in window) { window.speechSynthesis.cancel(); } } catch (e) { /* ignore */ }
+        }
+
+        function buildGuidedSteps() {
+          var steps = [];
+          var info = $("dp-card-info");
+          if (info) { steps.push({ type: "info", el: info }); }
+          document.querySelectorAll("#dp-checks li").forEach(function (li) {
+            var b = li.querySelector("input[type='checkbox'][data-dp-key]");
+            if (b) { steps.push({ type: "item", el: li, key: b.getAttribute("data-dp-key"), box: b }); }
+          });
+          ["front", "rear", "odometer"].forEach(function (k) {
+            var slot = $("dp-slot-" + k);
+            if (slot) { steps.push({ type: "photo", el: slot, key: k }); }
+          });
+          var dmg = $("dp-slot-damage");
+          if (dmg) { steps.push({ type: "damage", el: dmg }); }
+          var iss = $("dp-card-issues");
+          if (iss) { steps.push({ type: "issues", el: iss }); }
+          var sig = $("dp-card-sig");
+          if (sig) { steps.push({ type: "sig", el: sig }); }
+          var acts = document.querySelector("#dp-form-view .dp-actions");
+          if (acts) { steps.push({ type: "submit", el: acts }); }
+          return steps;
+        }
+        function guidedStepText(step) {
+          var L = function (k) { return dpStr(dpPortalLang, k); };
+          if (!step) { return ""; }
+          if (step.type === "info") { return L("gInfo"); }
+          if (step.type === "item") { return dpItemStr(dpPortalLang, step.key) + " " + L("gItem"); }
+          if (step.type === "photo") {
+            var keyMap = { front: "photoFront", rear: "photoRear", odometer: "photoOdometer" };
+            return L(keyMap[step.key] || "photoFront") + ". " + L("gPhoto");
+          }
+          if (step.type === "damage") { return L("photoDamage") + ". " + L("gDamage"); }
+          if (step.type === "issues") { return L("gIssues"); }
+          if (step.type === "sig") { return L("gSig"); }
+          if (step.type === "submit") { return L("gSubmit"); }
+          return "";
+        }
+        function guidedStepComplete(step) {
+          if (!step) { return false; }
+          if (step.type === "info") {
+            var d = $("dp-driver"), v = $("dp-vehicle"), o = $("dp-odometer"), f = $("dp-fuel");
+            return !!(d && d.value.trim() && v && v.value.trim() && o && o.value.trim() && f && f.value);
+          }
+          if (step.type === "item") { return !!guidedItemState[step.key] || !!(step.box && step.box.checked); }
+          if (step.type === "photo") { return !!dpPhotos[step.key]; }
+          if (step.type === "damage") { return !!dpPhotos.damage || guidedDamageSkipped; }
+          if (step.type === "issues") {
+            if (!dpIssuesAnswer) { return false; }
+            if (dpIssuesAnswer === "Yes") {
+              var tx = $("dp-issues-text");
+              return !!(tx && tx.value.trim());
+            }
+            return true;
+          }
+          if (step.type === "sig") {
+            var sn = $("dp-sig-name");
+            return !!(dpSignedAt && sn && sn.value.trim());
+          }
+          return false;
+        }
+        function renderGuidedStep(speakIt) {
+          if (!dpGuidedMode || !guidedSteps.length) { return; }
+          guidedSteps.forEach(function (s, i) {
+            s.el.classList.toggle("guided-current", i === guidedIdx);
+            s.el.classList.toggle("guided-locked", i > guidedIdx);
+            s.el.classList.toggle("guided-done", i < guidedIdx);
+          });
+          var step = guidedSteps[guidedIdx];
+          dpSetText("dp-guided-step", fmtTpl(dpStr(dpPortalLang, "gStep"), { x: guidedIdx + 1, y: guidedSteps.length }));
+          dpSetText("dp-guided-text", guidedStepText(step));
+          var isItem = step && step.type === "item";
+          var okB = $("dp-g-ok"), prB = $("dp-g-problem"), nxB = $("dp-g-next"), skB = $("dp-g-skip"), bkB = $("dp-g-back"), liB = $("dp-g-listen");
+          if (okB) { okB.hidden = !isItem; }
+          if (prB) { prB.hidden = !isItem; }
+          if (nxB) { nxB.hidden = !step || isItem || step.type === "submit"; }
+          if (skB) { skB.hidden = !step || step.type !== "damage"; }
+          if (bkB) { bkB.hidden = guidedIdx <= 0; }
+          if (liB) { liB.hidden = dpGuidedMode !== "audio"; }
+          if (step && step.el && step.el.scrollIntoView) {
+            try { step.el.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) { step.el.scrollIntoView(); }
+          }
+          if (speakIt) { dpSpeak(guidedStepText(step)); }
+        }
+        function goGuided(i, speakIt) {
+          guidedIdx = Math.max(0, Math.min(guidedSteps.length - 1, i));
+          renderGuidedStep(speakIt);
+        }
+        function guidedAdvance() {
+          if (guidedIdx < guidedSteps.length - 1) { goGuided(guidedIdx + 1, true); }
+        }
+        function guidedTick() {
+          if (!dpGuidedMode || !guidedSteps.length) { return; }
+          var step = guidedSteps[guidedIdx];
+          if (!step) { return; }
+          if (step.type === "item" && step.box && step.box.checked && !guidedItemState[step.key]) {
+            guidedItemState[step.key] = "ok";
+            guidedAdvance();
+            return;
+          }
+          if (step.type !== "item" && step.type !== "submit" && guidedStepComplete(step)) {
+            guidedAdvance();
+          }
+        }
+        function startGuidedMode(mode) {
+          dpGuidedMode = mode;
+          guidedSteps = buildGuidedSteps();
+          guidedItemState = {};
+          guidedDamageSkipped = false;
+          guidedSteps.forEach(function (s) {
+            if (s.type === "item" && s.box && s.box.checked) { guidedItemState[s.key] = "ok"; }
+          });
+          var bar = $("dp-guided-bar");
+          if (bar) { bar.hidden = false; }
+          applyDpTextSize();
+          goGuided(0, false);
+          if (guidedTimer) { clearInterval(guidedTimer); }
+          guidedTimer = setInterval(guidedTick, 500);
+        }
+        function stopGuidedMode() {
+          if (guidedTimer) { clearInterval(guidedTimer); guidedTimer = null; }
+          dpStopSpeaking();
+          guidedSteps.forEach(function (s) {
+            s.el.classList.remove("guided-current", "guided-locked", "guided-done");
+          });
+          guidedSteps = [];
+          dpGuidedMode = "";
+          var bar = $("dp-guided-bar");
+          if (bar) { bar.hidden = true; }
+        }
+        (function wireGuidedBar() {
+          var listen = $("dp-g-listen");
+          if (listen) {
+            listen.addEventListener("click", function () {
+              dpAudioUnlocked = true;
+              var step = guidedSteps[guidedIdx];
+              dpSpeak(guidedStepText(step));
+            });
+          }
+          var okB = $("dp-g-ok");
+          if (okB) {
+            okB.addEventListener("click", function () {
+              var step = guidedSteps[guidedIdx];
+              if (!step || step.type !== "item") { return; }
+              if (step.box) { step.box.checked = true; }
+              guidedItemState[step.key] = "ok";
+              guidedAdvance();
+            });
+          }
+          var prB = $("dp-g-problem");
+          if (prB) {
+            prB.addEventListener("click", function () {
+              var step = guidedSteps[guidedIdx];
+              if (!step || step.type !== "item") { return; }
+              if (step.box) { step.box.checked = false; }
+              guidedItemState[step.key] = "problem";
+              guidedAdvance();
+            });
+          }
+          var nxB = $("dp-g-next");
+          if (nxB) {
+            nxB.addEventListener("click", function () {
+              var step = guidedSteps[guidedIdx];
+              if (step && guidedStepComplete(step)) { guidedAdvance(); }
+              else { dpSpeak(guidedStepText(step)); }
+            });
+          }
+          var skB = $("dp-g-skip");
+          if (skB) {
+            skB.addEventListener("click", function () {
+              guidedDamageSkipped = true;
+              guidedAdvance();
+            });
+          }
+          var bkB = $("dp-g-back");
+          if (bkB) {
+            bkB.addEventListener("click", function () { goGuided(guidedIdx - 1, true); });
+          }
+          var inc = $("dp-g-ts-inc");
+          if (inc) { inc.addEventListener("click", function () { setDpTextSize(dpTextSize + 1); }); }
+          var dec = $("dp-g-ts-dec");
+          if (dec) { dec.addEventListener("click", function () { setDpTextSize(dpTextSize - 1); }); }
+          if ("speechSynthesis" in window && window.speechSynthesis.getVoices) {
+            try { window.speechSynthesis.getVoices(); } catch (e) { /* warm-up only */ }
+          }
+        })();
+
         function openDriverPortal(prefillData) {
           var portal = $("driver-portal");
           if (!portal) { return; }
@@ -8425,6 +9556,23 @@
           if (formView) { formView.classList.remove("hidden"); }
           if (confView) { confView.classList.add("hidden"); }
           hideDpError();
+          // Per-driver language + assistance (Juan's settings):
+          // the link's dlang / assist / hl params win; on this
+          // device, Juan's stored setting for the named driver is
+          // the fallback (the lead-as-driver case). The portal
+          // renders in the driver's language, and guided mode
+          // starts automatically for a marked driver — audio mode
+          // (read-aloud + highlights) when assist is set, or
+          // highlights-only mode when only highlights are set.
+          var drvName = driver || (drv && drv.value ? drv.value.trim() : "");
+          var dstP = driverSetting(drvName);
+          var plang = (d.lang && DP_STRINGS[d.lang]) ? d.lang : (dstP.lang || "en");
+          applyPortalLanguage(plang);
+          var wantAudio = (d.assist === "1" || d.assist === true) || !!dstP.assist;
+          var wantHighlights = wantAudio || (d.hl === "1" || d.hl === true) || !!dstP.highlights;
+          if (wantAudio) { startGuidedMode("audio"); }
+          else if (wantHighlights) { startGuidedMode("highlight"); }
+          else { stopGuidedMode(); }
           portal.classList.remove("hidden");
           portal.scrollTop = 0;
           if (wrapEl) { wrapEl.style.overflow = "hidden"; }
@@ -8451,6 +9599,7 @@
           }
         }
         function closeDriverPortal() {
+          stopGuidedMode();
           var portal = $("driver-portal");
           if (portal) { portal.classList.add("hidden"); }
           if (wrapEl) { wrapEl.style.overflow = ""; }
@@ -8485,26 +9634,26 @@
             if (dpSubmitting) { return; }
             var driverEl = $("dp-driver");
             if (!driverEl || driverEl.value.trim() === "") {
-              showDpError("Enter your name (driver) first.");
+              showDpError(dpStr(dpPortalLang || "en", "errNameFirst"));
               if (driverEl) { try { driverEl.focus(); } catch (e) { /* ignore */ } }
               return;
             }
             if (dpRequiredPhotosTaken() < 3) {
-              showDpError("Photos are required — take the front, rear / liftgate, and dashboard photos (allow camera access) before submitting.");
+              showDpError(dpStr(dpPortalLang || "en", "errPhotos"));
               var card = $("dp-photos-card");
               if (card && card.scrollIntoView) { try { card.scrollIntoView({ block: "center" }); } catch (e) { card.scrollIntoView(); } }
               return;
             }
             if (!dpIssuesAnswer) {
-              showDpError("Answer the issues question — did you find any issue, damage, or concern?");
+              showDpError(dpStr(dpPortalLang || "en", "errIssues"));
               return;
             }
             if (dpIssuesAnswer === "Yes" && (!$("dp-issues-text") || $("dp-issues-text").value.trim() === "")) {
-              showDpError("Describe the issue you found before submitting.");
+              showDpError(dpStr(dpPortalLang || "en", "errDescribe"));
               return;
             }
             if (!dpSignedAt || !$("dp-sig-name") || $("dp-sig-name").value.trim() === "") {
-              showDpError("Sign the inspection (type your full name and tap Sign) before submitting.");
+              showDpError(dpStr(dpPortalLang || "en", "errSign"));
               var sig = $("dp-sig-name");
               if (sig && sig.scrollIntoView) { try { sig.scrollIntoView({ block: "center" }); } catch (e) { sig.scrollIntoView(); } }
               return;
@@ -8540,8 +9689,11 @@
               function finish(sent) {
                 dpSubmitting = false;
                 dpSubmitBtn.disabled = false;
-                dpSubmitBtn.textContent = "Submit inspection";
+                dpSubmitBtn.textContent = dpStr(dpPortalLang || "en", "submit");
                 if (!sent) { var q = readInspectionQueue(); q.push(payload); writeInspectionQueue(q); }
+                // Guided mode ends with the form: stop the step
+                // engine and any read-aloud before the confirmation.
+                stopGuidedMode();
                 // Confirmation view for the driver.
                 var formView = $("dp-form-view"), confView = $("dp-confirm-view");
                 if (formView) { formView.classList.add("hidden"); }
@@ -8549,21 +9701,20 @@
                 var portal = $("driver-portal"); if (portal) { portal.scrollTop = 0; }
                 $("dp-confirm-code").textContent = code;
                 $("dp-confirm-text").textContent = sent
-                  ? "Your Driver Report (with photos) was sent to the job file. Give this code to your Lead Tech — they record it on the checklist to confirm completion."
-                  : "Your Driver Report (with photos) is saved on this phone and will send itself when the connection returns. Give this code to your Lead Tech now — they record it on the checklist to confirm completion.";
+                  ? dpStr(dpPortalLang || "en", "confirmSent")
+                  : dpStr(dpPortalLang || "en", "confirmQueued");
                 $("dp-c-driver").textContent = data.driver || "—";
                 $("dp-c-job").textContent = data.job || "—";
                 $("dp-c-result").textContent = data.result;
-                $("dp-c-photos").textContent = data.photos.length + " attached";
+                $("dp-c-photos").textContent = fmtTpl(dpStr(dpPortalLang || "en", "cAttached"), { n: data.photos.length });
                 $("dp-c-time").textContent = fmtDateTime(data.completedAt);
-                $("dp-c-sent").textContent = sent ? "Sent to job file" : "Queued — sends when back online";
+                $("dp-c-sent").textContent = sent ? dpStr(dpPortalLang || "en", "sentToFile") : dpStr(dpPortalLang || "en", "queued");
                 var textLead = $("dp-btn-text-lead");
                 if (textLead) {
-                  var body = "Hi, my vehicle inspection is COMPLETE. Driver: " + data.driver +
-                    " · Job: " + (data.job || "-") + " · Result: " + data.result +
-                    " · Photos: " + data.photos.length + " attached to my Driver Report" +
-                    " · Confirmation code: " + code + " · Completed: " + fmtDateTime(data.completedAt) +
-                    ". Please record the code on the checklist to confirm.";
+                  var body = fmtTpl(dpStr(dpPortalLang || "en", "cSms"), {
+                    driver: data.driver, job: (data.job || "-"), result: data.result,
+                    photos: data.photos.length, code: code, time: fmtDateTime(data.completedAt)
+                  });
                   textLead.setAttribute("href", "sms:?&body=" + encodeURIComponent(body));
                 }
                 // NO auto-confirm: submitting the portal never
@@ -8601,7 +9752,10 @@
             customer: params.get("customer") || undefined,
             driver: params.get("driver") || undefined,
             lead: params.get("lead") || undefined,
-            vehicle: params.get("vehicle") || undefined
+            vehicle: params.get("vehicle") || undefined,
+            lang: params.get("dlang") || undefined,
+            assist: params.get("assist") || undefined,
+            hl: params.get("hl") || undefined
           });
         }
 
