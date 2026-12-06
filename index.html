@@ -1252,50 +1252,6 @@
       .confirm-actions { display: flex; flex-direction: column; gap: 10px; }
       .confirm-actions .btn { width: 100%; flex: none; }
 
-      /* Location gate: a full-screen blocking panel shown before the
-         checklist can be started when this job has no stored GPS fix
-         and the phone is online (see the gate logic in the script).
-         It sits above the form and the sticky bar, so nothing behind
-         it is tappable while it is up; offline the gate never shows —
-         the checklist opens in deferred mode instead. */
-      .geo-gate {
-        position: fixed;
-        inset: 0;
-        z-index: 50;
-        background: var(--bg);
-        overflow-y: auto;
-        -webkit-overflow-scrolling: touch;
-        padding: calc(20px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));
-        display: flex;
-      }
-      .geo-gate-card {
-        background: var(--surface);
-        border: 1px solid var(--line);
-        border-radius: var(--radius);
-        padding: 26px 20px 22px;
-        max-width: 480px;
-        width: 100%;
-        margin: auto;
-        text-align: center;
-      }
-      .geo-gate-card h2 {
-        font-size: 23px;
-        line-height: 1.2;
-        margin: 0 0 8px;
-        color: var(--heading);
-      }
-      .geo-gate-card p {
-        font-size: 15.5px;
-        color: var(--ink-soft);
-        margin: 0 0 14px;
-      }
-      .geo-gate-card .geo-gate-status {
-        font-size: 14px;
-        min-height: 20px;
-        margin: 0 0 10px;
-      }
-      .geo-gate-card .btn { width: 100%; }
-
       /* Deferred-location line inside Job details: shown only while
          the job is in offline-deferred mode (no fix captured yet).
          Informational only — it never blocks anything. */
@@ -1313,8 +1269,8 @@
         .fill, .check input, .check input::after, .toast { transition: none; }
       }
 
-      /* Desktop layout (same breakpoint as the desktop location
-         exemption: min-width 1024px + fine pointer). The app is
+      /* Desktop layout (breakpoint: min-width 1024px + fine
+         pointer). The app is
          phone-first; below this breakpoint NOTHING in this block
          applies, so the compact single-column phone layout — tight
          spacing, no extra padding — is exactly as it was. On
@@ -1352,16 +1308,16 @@
         .bar .actions { justify-content: center; }
         .btn-email { flex: 0 1 560px; min-height: 52px; }
         .notes-prompt { margin: 4px 0 8px; }
-        /* Confirmation + location-gate cards get a little more
-           presence on a wide screen. */
-        .confirm-card, .geo-gate-card { max-width: 560px; padding: 32px 28px 26px; }
+        /* The confirmation card gets a little more presence on a
+           wide screen. */
+        .confirm-card { max-width: 560px; padding: 32px 28px 26px; }
       }
 
       /* Print the whole form, not just the visible scroll area. */
       @media print {
         body { height: auto; display: block; }
         .wrap { overflow: visible; display: block; }
-        .bar, .confirm-overlay, .geo-gate, .type-sheet, .customer-suggest, .loc-deferred-line, .net-row, .top-controls, .loc-row, #tech-notes-card, .driver-portal { display: none; }
+        .bar, .confirm-overlay, .type-sheet, .customer-suggest, .loc-deferred-line, .net-row, .top-controls, .loc-row, #tech-notes-card, .driver-portal { display: none; }
       }
     /* ============================================================
          RESTYLE PASS v2 — reference layout (jobs.bkpbw.com/checklist/) — APPLIED Dec 6, 2026 to the current build
@@ -1374,7 +1330,6 @@
          grey-blue filled inputs, navy primary buttons, a sticky
          white top bar and an always-visible bottom action bar.
          State/behavior styling above is preserved, only remapped:
-         the location gate still blocks via .hidden + fixed overlay,
          the offline pill keeps its amber state, the Tech Notes
          Remove button keeps its solid-danger armed (.confirm) state,
          the Final Day confirmed state keeps its gold, and disabled
@@ -1624,13 +1579,12 @@
         color: var(--heading);
       }
 
-      /* Confirmation + location-gate panels: same card language as
-         the form, condensed uppercase headings. The gate's fixed
-         full-screen blocking layout above is untouched. */
-      .confirm-card, .geo-gate-card {
+      /* Confirmation panel: same card language as the form,
+         condensed uppercase heading. */
+      .confirm-card {
         box-shadow: 0 10px 34px rgba(22, 40, 60, 0.14);
       }
-      .confirm-card h2, .geo-gate-card h2 {
+      .confirm-card h2 {
         font-family: var(--condensed);
         text-transform: uppercase;
         letter-spacing: 0.05em;
@@ -1672,7 +1626,7 @@
         #job-details-card .grid2 { max-width: 760px; }
         #job-details-card .seg { max-width: 460px; }
         #final-day-card .btn-final-day { max-width: 420px; }
-        .confirm-card, .geo-gate-card { max-width: 560px; padding: 32px 28px 26px; }
+        .confirm-card { max-width: 560px; padding: 32px 28px 26px; }
       }
       /* Adaptations for elements added after Nov 15 (Dec 6 build):
          - Materials Yes/No dropdowns (select.supply-yn-select) take
@@ -1766,8 +1720,8 @@
           <!-- Job type: one compact tappable field showing the
                current type — nothing wraps or crowds the phone
                screen. Tapping it opens the Job type pop-up (a
-               bottom sheet; markup sits after the location gate
-               below) listing the seven types as large full-width
+               bottom sheet; markup sits near the end of the
+               form below) listing the seven types as large full-width
                rows. The picked value drives setType (checklist
                swap, per-job save, PDF, submission payload), and
                the morning-link ?type= prefill and Jobs snapshot
@@ -1829,8 +1783,9 @@
         <!-- Deferred-location line: visible only while this job has
              no GPS fix because the phone was offline when the
              checklist was opened. The fix is captured automatically
-             when signal returns (see the location gate in the
-             script); until then this line explains the deferral. -->
+             in the background when signal returns (see the job
+             location capture in the script); until then this line
+             explains the deferral. It never blocks anything. -->
         <p class="loc-deferred-line hidden" id="loc-deferred" data-i18n="geoOfflineNote">Offline — location will be captured when signal returns</p>
       </section>
 
@@ -2734,22 +2689,6 @@
       <button type="button" id="error-dismiss" data-i18n="dismiss">Dismiss</button>
     </div>
 
-    <!-- Location gate: covers the whole app until this job has a
-         stored GPS fix. Shown only while online with no fix — offline
-         the checklist opens in deferred mode instead (see the gate
-         logic in the script). The Try again button re-attempts the
-         capture; the denied hint appears only when the browser
-         reports the geolocation permission as denied. -->
-    <div class="geo-gate hidden" id="geo-gate" role="dialog" aria-modal="true" aria-labelledby="geo-gate-title">
-      <div class="geo-gate-card">
-        <h2 id="geo-gate-title" data-i18n="geoGateTitle">Location required</h2>
-        <p id="geo-gate-body" data-i18n="geoGateBody">Turn on location for this site to start the checklist. Your location is recorded on the report.</p>
-        <p id="geo-gate-denied" class="hidden"></p>
-        <p class="geo-gate-status" id="geo-gate-status"></p>
-        <button type="button" class="btn btn-primary" id="btn-geo-retry" data-i18n="geoRetry">Try again</button>
-      </div>
-    </div>
-
     <!-- Job type pop-up: a bottom sheet listing the seven job types
          as large full-width tappable rows, the current type marked
          with a check. Tapping a row selects that type and closes
@@ -3229,10 +3168,8 @@
           // the screen language (and the job type) as well.
           if (typeof updateFinalDayUI === "function") { updateFinalDayUI(); }
           if (typeof renderCurLoc === "function") { renderCurLoc(); }
-          // Location gate dynamic lines (denied hint, locating
-          // status) follow the screen language too; the gate's title,
-          // body, and button ride the data-i18n pass above.
-          if (typeof renderGeoGate === "function") { renderGeoGate(); }
+          // The deferred-location line follows the screen language
+          // too (it also rides the data-i18n pass above).
           if (typeof renderLocDeferred === "function") { renderLocDeferred(); }
           // Tech Notes dynamic strings (empty state, pending tags)
           // re-render in the new language; the notes themselves and
@@ -4724,14 +4661,15 @@
         var completedAt = null;
         var taskTimes = {};
         var taskLocs = {};
-        /* Job-level location gate state (see the location gate
+        /* Job-level location state (see the job location capture
            section below): jobFix is this job's stored GPS fix
-           { lat, lng, accuracy, timestamp } — captured before the
-           checklist can start (or at Send time), saved with the job,
-           and printed on the PDF. locDeferred marks a job that was
-           opened offline with no fix yet: the checklist works, the
-           fix is captured when signal returns, and the PDF says so
-           if it never arrives. */
+           { lat, lng, accuracy, timestamp } — captured quietly in
+           the background for the report header, saved with the job,
+           and printed on the PDF. It is a geotag only: nothing ever
+           waits on it or blocks for it. locDeferred marks a job
+           that was opened offline with no fix yet: the fix is
+           captured when signal returns, and the PDF says so if it
+           never arrives. */
         var jobFix = null;
         var locDeferred = false;
         /* Customer phone provenance (see the on-demand phone lookup
@@ -6532,9 +6470,9 @@
           syncCallHref();
           loadNotesForCurrentJob();
           lookupPhoneForCurrentJob();
-          // Fresh job, no location fix on record — the start gate
-          // applies again (silently satisfied if capture succeeds).
-          enforceStartGate();
+          // Fresh job, no location fix on record — kick off a
+          // quiet background geotag capture for the new job.
+          captureJobFixQuietly();
           toast(t("toastStartedFresh"));
         });
 
@@ -6666,34 +6604,20 @@
         window.addEventListener("offline", updateNetPill);
         updateNetPill();
 
-        /* ---------- Location gate (job-level GPS fix) ----------
-           Owner's rule: the checklist may not be started until the
-           phone provides a GPS location fix — EXCEPT when the phone
-           is offline, in which case the checklist opens anyway and
-           the fix is captured later (deferred). The fix lives in the
-           current job's saved state ({ lat, lng, accuracy,
-           timestamp }); a job state that already holds a fix never
-           re-gates on reopen. Send is gated the same way (see the
-           Send handler below). This gate is separate from the
-           per-task time/GPS stamps and the display-only
-           current-location line, which keep working as before.
-           Desktop exception (owner's rule, 2026-11-06): in desktop
-           view there is no location requirement at all — the gate
-           never shows, no fix is demanded at Send, and the PDF
-           simply omits the location line when no fix is on record. */
-        var geoGateShown = false;
+        /* ---------- Job location capture (geotag only) ----------
+           Owner's rule (2026-12-06): GPS is used ONLY as a geotag —
+           there is no location gate. The app opens immediately and
+           Send works whether or not a fix exists. The job-level fix
+           lives in the current job's saved state ({ lat, lng,
+           accuracy, timestamp }) and prints in the PDF header when
+           one is on record; with no fix the PDF simply omits the
+           location line (or prints the offline line for a job opened
+           offline — see locDeferred). The fix is captured quietly in
+           the background on load, on a fresh job, and refreshed at
+           Send time — never waited on, never blocking. The per-task
+           time/GPS stamps and the display-only current-location line
+           are separate and keep working as before. */
         var geoCaptureBusy = false;
-
-        // Desktop view: a wide viewport with a fine pointer (mouse /
-        // trackpad). Evaluated at call time so it follows the
-        // current window, and false on phones and tablets no matter
-        // how they are rotated.
-        function isDesktopView() {
-          try {
-            return !!(window.matchMedia &&
-              window.matchMedia("(min-width: 1024px) and (pointer: fine)").matches);
-          } catch (e) { return false; }
-        }
 
         // One capture attempt, promise-based: resolves with the fix
         // or null (denied, unavailable, timed out, or no geolocation
@@ -6727,14 +6651,13 @@
 
         // Store a fresh fix for this job — the latest successful
         // capture always overwrites — clear the deferred flag and
-        // banner, lift the gate, and persist via the normal save.
+        // banner, and persist via the normal save.
         function storeJobFix(fix) {
           if (!fix) { return; }
           jobFix = fix;
           locDeferred = false;
           geoDenied = false; // permission evidently works again
           renderLocDeferred();
-          hideGeoGate();
           saveState();
         }
 
@@ -6744,127 +6667,47 @@
           el.classList.toggle("hidden", !(locDeferred && !jobFix));
         }
 
-        function renderGeoGate() {
-          var deniedEl = $("geo-gate-denied");
-          if (deniedEl) { deniedEl.textContent = t("geoDeniedHint"); }
-          var statusEl = $("geo-gate-status");
-          if (statusEl && geoCaptureBusy) { statusEl.textContent = t("geoLocating"); }
-        }
-
-        // The extra gate line for a denied permission: shown when
-        // this session already saw a denial, or when the Permissions
-        // API reports the geolocation state as "denied".
-        function refreshGeoDeniedHint() {
-          var deniedEl = $("geo-gate-denied");
-          if (!deniedEl) { return; }
-          deniedEl.textContent = t("geoDeniedHint");
-          if (geoDenied) { deniedEl.classList.remove("hidden"); return; }
-          try {
-            if (navigator.permissions && navigator.permissions.query) {
-              navigator.permissions.query({ name: "geolocation" }).then(function (st) {
-                if (st && st.state === "denied") {
-                  deniedEl.classList.remove("hidden");
-                } else {
-                  deniedEl.classList.add("hidden");
-                }
-              }, function () { /* not queryable — leave as-is */ });
-              return;
-            }
-          } catch (e) { /* fall through */ }
-          deniedEl.classList.add("hidden");
-        }
-
-        function showGeoGate() {
-          geoGateShown = true;
-          renderGeoGate();
-          var g = $("geo-gate");
-          if (g) { g.classList.remove("hidden"); }
-        }
-        function hideGeoGate() {
-          geoGateShown = false;
-          var g = $("geo-gate");
-          if (g) { g.classList.add("hidden"); }
-        }
-        function setGeoBusy(busy) {
-          geoCaptureBusy = busy;
-          var statusEl = $("geo-gate-status");
-          if (statusEl) { statusEl.textContent = busy ? t("geoLocating") : ""; }
-          var btn = $("btn-geo-retry");
-          if (btn) { btn.disabled = busy; }
-        }
-
-        // One start-gate capture attempt: success stores the fix and
-        // lifts the gate; failure leaves the gate up while online —
-        // or, if the phone went offline in the meantime, drops into
-        // deferred mode instead of stranding the crew.
-        function attemptStartCapture() {
-          if (jobFix || geoCaptureBusy) { return; }
-          setGeoBusy(true);
-          captureJobFix(12000).then(function (fix) {
-            setGeoBusy(false);
-            if (fix) { storeJobFix(fix); return; }
-            if (navigator.onLine === false) { enterDeferredMode(); return; }
-            refreshGeoDeniedHint();
-          });
-        }
-
-        function enterDeferredMode() {
-          locDeferred = true;
-          hideGeoGate();
+        // Background geotag capture for the job currently on screen.
+        // Runs on load (after the saved state is restored) and
+        // whenever a fresh job starts (the resets below). Entirely
+        // fire-and-forget: a success stores the fix for the report;
+        // a failure while offline marks the job deferred (the fix is
+        // retried when signal returns, and the PDF notes it if it
+        // never arrives); any other failure is silent — the
+        // checklist and Send never wait on location.
+        function captureJobFixQuietly() {
           renderLocDeferred();
-          saveState();
-        }
-
-        // The gate decision for the job currently on screen. Runs on
-        // load (after the saved state is restored) and whenever a
-        // fresh job starts (the resets below): a stored fix passes
-        // silently, offline opens in deferred mode, otherwise the
-        // gate goes up and a capture is attempted.
-        function enforceStartGate() {
-          if (jobFix) { hideGeoGate(); renderLocDeferred(); return; }
-          // Desktop view: no location requirement — the checklist
-          // opens without a fix and never enters deferred mode.
-          if (isDesktopView()) { hideGeoGate(); renderLocDeferred(); return; }
-          if (navigator.onLine === false) { enterDeferredMode(); return; }
-          showGeoGate();
-          attemptStartCapture();
-        }
-
-        var geoRetryBtn = $("btn-geo-retry");
-        if (geoRetryBtn) {
-          geoRetryBtn.addEventListener("click", function () {
-            // The tech may have just re-enabled location in their
-            // settings — let the per-task capture ask again too.
-            geoDenied = false;
-            attemptStartCapture();
+          if (jobFix || geoCaptureBusy) { return; }
+          if (navigator.onLine === false) {
+            if (!locDeferred) {
+              locDeferred = true;
+              renderLocDeferred();
+              saveState();
+            }
+            return;
+          }
+          geoCaptureBusy = true;
+          captureJobFix(12000).then(function (fix) {
+            geoCaptureBusy = false;
+            if (fix) { storeJobFix(fix); return; }
+            if (navigator.onLine === false && !locDeferred) {
+              locDeferred = true;
+              renderLocDeferred();
+              saveState();
+            }
           });
         }
 
         // Signal returned while a job sits in deferred mode: grab
-        // the deferred fix once, automatically. If the gate is up
-        // instead, a reconnect is also a fresh chance to capture.
+        // the deferred fix once, automatically.
         window.addEventListener("online", function () {
-          if (jobFix) { return; }
-          if (locDeferred) {
-            captureJobFix(12000).then(function (fix) {
-              if (fix) { storeJobFix(fix); }
-            });
-          } else if (geoGateShown) {
-            attemptStartCapture();
-          }
-        });
-        // Signal dropped while the gate is up: the offline exception
-        // applies — open the checklist in deferred mode.
-        window.addEventListener("offline", function () {
-          if (!jobFix && geoGateShown) { enterDeferredMode(); }
-        });
-        // Window widened into desktop view while the gate is up:
-        // the desktop exception applies — lift the gate.
-        window.addEventListener("resize", function () {
-          if (!jobFix && geoGateShown && isDesktopView()) { hideGeoGate(); }
+          if (jobFix || !locDeferred) { return; }
+          captureJobFix(12000).then(function (fix) {
+            if (fix) { storeJobFix(fix); }
+          });
         });
 
-        enforceStartGate();
+        captureJobFixQuietly();
 
         /* ---------- Collect answers ---------- */
         function val(id) { return $(id).value.trim(); }
@@ -8716,8 +8559,8 @@
           phoneState.hasLoaded = false;
           loadNotesForCurrentJob();
           // The next job starts with no location fix on record —
-          // the start gate applies to it like any fresh job.
-          enforceStartGate();
+          // kick off a quiet background geotag capture for it.
+          captureJobFixQuietly();
         }
 
         $("btn-return").addEventListener("click", function () {
@@ -8732,8 +8575,8 @@
           toast(t("toastReset"));
         });
 
-        /* The send itself, run once the times, signature, and
-           location gates below pass: build the PDF, encode it, and
+        /* The send itself, run once the times and signature gates
+           above pass: build the PDF, encode it, and
            POST it to the bridge. While it is in flight the Send
            button shows its "Sending\u2026" state, disabled. A
            confirmed {"ok":true} shows the submitted confirmation;
@@ -8917,41 +8760,24 @@
               return;
             }
             // Times gate: every clock time must be filled before a
-            // PDF is generated — checked ahead of the signature and
-            // location gates below.
+            // PDF is generated — checked ahead of the signature gate
+            // below.
             if (!requireTimes()) { return; }
             // Signature gate: no PDF is built or shared until the
             // lead tech has signed at the bottom of the checklist.
             if (!isSigned()) { requireSignature(); return; }
-            // Location gate: a stored fix sends straight away, with
-            // a background refresh capture that is never waited on
-            // (the PDF uses the fix already on record).
+            // Location is a geotag only — never a gate. With a fix
+            // on record, kick off a background refresh capture that
+            // is never waited on (the PDF uses the fix already on
+            // record); with no fix, the send proceeds anyway and the
+            // PDF omits the location line (or prints the offline
+            // line for a deferred job).
             if (jobFix) {
               captureJobFix(8000).then(function (fix) {
                 if (fix) { storeJobFix(fix); }
               });
-              proceedWithSend();
-              return;
             }
-            // Desktop view with no fix: no location requirement —
-            // the send proceeds and the PDF omits the location line.
-            if (isDesktopView()) { proceedWithSend(); return; }
-            // Offline with no fix: the send proceeds in deferred
-            // mode — the PDF prints the offline location line.
-            if (navigator.onLine === false) { proceedWithSend(); return; }
-            // Online with no fix: one short capture attempt. Success
-            // stores the fix and sends; failure blocks the send with
-            // the location-required message — no PDF is generated.
-            emailBtn.disabled = true;
-            captureJobFix(8000).then(function (fix) {
-              emailBtn.disabled = false;
-              if (fix) {
-                storeJobFix(fix);
-                proceedWithSend();
-              } else {
-                toast(t("geoSendBlocked"));
-              }
-            });
+            proceedWithSend();
           });
         }
       })();
