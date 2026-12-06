@@ -22,7 +22,7 @@
  * own, so whichever form doesn't apply simply fails and is skipped.
  * Nothing here touches localStorage, so per-job auto-save is unaffected.
  */
-var CACHE = "ltc-shell-v23";
+var CACHE = "ltc-shell-v24";
 var SHELL = [
   "../",
   "../index.html",
