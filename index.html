@@ -1842,8 +1842,23 @@
         background: var(--gold-soft) !important;
       }
       li.guided-current { padding-left: 8px; padding-right: 8px; }
-      .guided-locked { opacity: 0.38; pointer-events: none; }
-      .guided-done { opacity: 0.75; }
+      /* Accidental-touch lock (guided audio + highlights-only):
+         EVERY step except the highlighted current one is locked —
+         steps not yet reached AND steps already completed. Locked
+         steps are dimmed, non-tappable at every level (the step
+         itself and everything inside it), and their controls are
+         disabled by the script (inert + disabled), so a stray tap,
+         a label tap, or a keyboard focus cannot change them or
+         skip ahead. Only the guided bar stays live: Listen, the
+         step controls (OK / Problem / Next / Skip / Back), and
+         the text-size control. */
+      .guided-locked { opacity: 0.38; pointer-events: none; user-select: none; -webkit-user-select: none; }
+      .guided-done { opacity: 0.55; pointer-events: none; user-select: none; -webkit-user-select: none; }
+      .guided-locked *, .guided-done * { pointer-events: none !important; }
+      .guided-locked input, .guided-locked select, .guided-locked textarea, .guided-locked button,
+      .guided-done input, .guided-done select, .guided-done textarea, .guided-done button { cursor: default; }
+      .driver-portal.guided-active .dp-guided-bar { pointer-events: auto; }
+      .driver-portal.guided-active .dp-guided-bar * { pointer-events: auto; }
       /* Text-size control row inside the guided bar (highlight
          and audio modes): A- / A+ step the portal text through
          three sizes, for drivers who have a hard time seeing. */
@@ -2081,7 +2096,7 @@
              are built by script from the driver roster. -->
         <div class="driver-settings" id="driver-settings">
           <h3>Driver reading help &amp; language — set by Juan</h3>
-          <p class="ds-note">For a driver who cannot read, turn on <strong>Audio help</strong>: their inspection portal opens in guided mode — every instruction is read aloud AND the current step is highlighted, one step at a time (audio always brings the highlights with it). <strong>Highlights</strong> can also be turned on by itself, without audio — the step-by-step highlighting only, with a text-size control in the portal. The <strong>language</strong> is the language that driver sees and hears in the portal, and the language of their driver email and text. Starting setup: Ovidio Guevara Amaya — Audio help ON, Spanish. Nathan Schwaber — Highlights ON (no audio), English. Everyone else starts with both off; language starts Spanish for all drivers except Juan Rodriguez, Andrew Turner, and Nathan Schwaber (English).</p>
+          <p class="ds-note">For a driver who cannot read, turn on <strong>Audio help</strong>: their inspection portal opens in guided mode — every instruction is read aloud AND the current step is highlighted, one step at a time (audio always brings the highlights with it). In guided mode only the highlighted step can be tapped — every other step and button is locked, including steps already finished, so an accidental touch cannot pick the wrong thing or skip ahead. <strong>Highlights</strong> can also be turned on by itself, without audio — the step-by-step highlighting only (with the same tap lock), with a text-size control in the portal. The <strong>language</strong> is the language that driver sees and hears in the portal, and the language of their driver email and text. Starting setup: Ovidio Guevara Amaya — Audio help ON, Spanish. Nathan Schwaber — Highlights ON (no audio), English. Everyone else starts with both off; language starts Spanish for all drivers except Juan Rodriguez, Andrew Turner, and Nathan Schwaber (English).</p>
           <div id="driver-settings-list"></div>
         </div>
         <div class="field insp-field vehicle-slot vehicle-slot-first" data-slot="1">
@@ -3005,7 +3020,13 @@
                instruction (also read aloud), a big Listen button,
                and the step controls (OK / Problem for checklist
                items, Next, Back, Skip for the optional damage
-               photo). -->
+               photo). While guided mode is on, only the highlighted
+               current step can be tapped — every other step and
+               control in the form is locked (inert + disabled +
+               pointer-events off), including steps already done,
+               so an accidental touch cannot change anything or
+               skip ahead. This bar (Listen + text size included)
+               always stays usable. -->
           <div class="dp-guided-bar" id="dp-guided-bar" hidden>
             <p class="dp-guided-step" id="dp-guided-step">Step 1 of 17</p>
             <p class="dp-guided-text" id="dp-guided-text"></p>
@@ -9177,10 +9198,18 @@
                            has a hard time seeing; the bar's
                            text-size control is available in both
                            forms).
-           In guided mode the current step is highlighted, later
-           steps are dimmed and locked, and the walk advances only
+           In guided mode the current step is highlighted, and
+           EVERY other step is locked against accidental touches:
+           steps not yet reached AND steps already completed are
+           dimmed, inert, and disabled, so only the highlighted
+           current step can be tapped or changed. Completing the
+           current step highlights the next one (which unlocks)
+           and locks the one just finished again. The guided bar
+           itself — Listen, the step controls, and the text-size
+           control — always stays usable. The walk advances only
            when the current step is complete. Drivers with neither
-           setting see the normal portal, untouched. */
+           setting see the normal portal, untouched and fully
+           tappable. */
         var dpPortalLang = "en";
         var dpGuidedMode = ""; // "", "audio", "highlight"
         var dpAudioUnlocked = false;
@@ -9379,13 +9408,83 @@
           }
           return false;
         }
+        /* Accidental-touch lock: while guided mode is on (audio
+           or highlights-only), ONLY the controls inside the
+           highlighted current step — plus the guided bar (Listen,
+           step controls, text-size) — stay live. Everything else
+           in the form is locked three ways at once: the step
+           element gets the inert attribute (no taps, no focus,
+           no tab stop), every form control inside it is disabled,
+           and the .guided-locked / .guided-done CSS kills pointer
+           events. Controls locked by this lock are marked with
+           data-guided-locked so unlocking restores exactly those
+           controls and never one disabled for another reason. */
+        var GUIDED_CTRL_SEL = "button, input, select, textarea, a[href]";
+        function guidedLockControl(ctrl) {
+          if (!ctrl || ctrl.getAttribute("data-guided-locked") === "1") { return; }
+          if ("disabled" in ctrl) {
+            if (ctrl.disabled) { return; }
+            ctrl.disabled = true;
+            ctrl.setAttribute("data-guided-locked", "1");
+          }
+        }
+        function guidedUnlockControl(ctrl) {
+          if (!ctrl || ctrl.getAttribute("data-guided-locked") !== "1") { return; }
+          ctrl.removeAttribute("data-guided-locked");
+          if ("disabled" in ctrl) { ctrl.disabled = false; }
+        }
+        function applyGuidedLock() {
+          if (!dpGuidedMode || !guidedSteps.length) { return; }
+          var current = guidedSteps[guidedIdx] ? guidedSteps[guidedIdx].el : null;
+          var bar = $("dp-guided-bar");
+          guidedSteps.forEach(function (s, i) {
+            var isCurrent = i === guidedIdx;
+            try { s.el.inert = !isCurrent; } catch (e) { /* inert is best-effort */ }
+            s.el.setAttribute("aria-disabled", isCurrent ? "false" : "true");
+          });
+          var formView = $("dp-form-view");
+          if (!formView) { return; }
+          formView.querySelectorAll(GUIDED_CTRL_SEL).forEach(function (ctrl) {
+            var inBar = !!(bar && bar.contains(ctrl));
+            var inCurrent = !!(current && current.contains(ctrl));
+            if (inBar || inCurrent) { guidedUnlockControl(ctrl); }
+            else { guidedLockControl(ctrl); }
+          });
+          // A control that held focus when its step locked must
+          // not keep it — the driver can only act on the current
+          // step, so focus moves off the locked control.
+          var active = document.activeElement;
+          if (active && formView.contains(active) && !(bar && bar.contains(active)) && !(current && current.contains(active))) {
+            try { active.blur(); } catch (e) { /* ignore */ }
+          }
+        }
+        function clearGuidedLock() {
+          var formView = $("dp-form-view");
+          if (formView) {
+            formView.querySelectorAll("[data-guided-locked]").forEach(function (ctrl) { guidedUnlockControl(ctrl); });
+          }
+          guidedSteps.forEach(function (s) {
+            try { s.el.inert = false; } catch (e) { /* ignore */ }
+            s.el.removeAttribute("aria-disabled");
+          });
+        }
+        function guidedEventLocked(target) {
+          if (!dpGuidedMode || !guidedSteps.length || !target || !target.closest) { return false; }
+          var bar = $("dp-guided-bar");
+          if (bar && bar.contains(target)) { return false; }
+          var current = guidedSteps[guidedIdx] ? guidedSteps[guidedIdx].el : null;
+          if (current && current.contains(target)) { return false; }
+          var formView = $("dp-form-view");
+          return !!(formView && formView.contains(target));
+        }
         function renderGuidedStep(speakIt) {
           if (!dpGuidedMode || !guidedSteps.length) { return; }
           guidedSteps.forEach(function (s, i) {
             s.el.classList.toggle("guided-current", i === guidedIdx);
-            s.el.classList.toggle("guided-locked", i > guidedIdx);
+            s.el.classList.toggle("guided-locked", i !== guidedIdx);
             s.el.classList.toggle("guided-done", i < guidedIdx);
           });
+          applyGuidedLock();
           var step = guidedSteps[guidedIdx];
           dpSetText("dp-guided-step", fmtTpl(dpStr(dpPortalLang, "gStep"), { x: guidedIdx + 1, y: guidedSteps.length }));
           dpSetText("dp-guided-text", guidedStepText(step));
@@ -9432,6 +9531,8 @@
           });
           var bar = $("dp-guided-bar");
           if (bar) { bar.hidden = false; }
+          var portalOn = $("driver-portal");
+          if (portalOn) { portalOn.classList.add("guided-active"); }
           applyDpTextSize();
           goGuided(0, false);
           if (guidedTimer) { clearInterval(guidedTimer); }
@@ -9440,15 +9541,43 @@
         function stopGuidedMode() {
           if (guidedTimer) { clearInterval(guidedTimer); guidedTimer = null; }
           dpStopSpeaking();
+          clearGuidedLock();
           guidedSteps.forEach(function (s) {
             s.el.classList.remove("guided-current", "guided-locked", "guided-done");
           });
           guidedSteps = [];
           dpGuidedMode = "";
+          var portalOff = $("driver-portal");
+          if (portalOff) { portalOff.classList.remove("guided-active"); }
           var bar = $("dp-guided-bar");
           if (bar) { bar.hidden = true; }
         }
         (function wireGuidedBar() {
+          // Capture-phase guards for the accidental-touch lock:
+          // even if a locked control somehow receives an event
+          // (label activation, assistive tech, a fast double-tap
+          // landing as the step changes), an activation or change
+          // outside the current step and outside the guided bar
+          // is swallowed before any handler can run. Click/change
+          // only — scrolling the portal is never blocked. Focus
+          // landing on a locked control is dropped the same way.
+          var portalEl = $("driver-portal");
+          if (portalEl) {
+            ["click", "change", "dblclick"].forEach(function (evtName) {
+              portalEl.addEventListener(evtName, function (e) {
+                if (guidedEventLocked(e.target)) {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  if (e.stopImmediatePropagation) { e.stopImmediatePropagation(); }
+                }
+              }, true);
+            });
+            portalEl.addEventListener("focusin", function (e) {
+              if (guidedEventLocked(e.target)) {
+                try { e.target.blur(); } catch (err) { /* ignore */ }
+              }
+            }, true);
+          }
           var listen = $("dp-g-listen");
           if (listen) {
             listen.addEventListener("click", function () {
