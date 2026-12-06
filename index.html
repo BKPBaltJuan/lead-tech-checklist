@@ -1663,6 +1663,60 @@
         #job-details-card .grid2 { grid-template-columns: 1fr; }
       }
 
+      /* ============================================================
+         DESKTOP WIDE LAYOUT (Dec 6): on wide screens with a fine
+         pointer, the content column widens from ~900px to 1320px
+         and the form cards lay out in two columns, so a desktop
+         monitor's width is used and the form needs far less
+         scrolling. CSS only — no behavior changes. Everything is
+         inside this one media query, so phones and narrow windows
+         keep the single-column layout exactly as it was. The
+         sticky white top bar is untouched: it lives outside the
+         .cards-grid wrapper, which only groups the form cards.
+         Layout inside the grid:
+         - Task checklist sections (the [data-section] cards) pair
+           up two per row, in checklist order, each keeping its
+           natural height (align-items: start).
+         - The non-checklist cards — Job details, Tech notes,
+           Notes, Signature, Times, Final day, and the requirement
+           notice cards — span the full width.
+         - Job details pairs its own fields two-up inside the
+           card (the Date / Job number pair keeps its full-width
+           row); Times keeps its two-column times grid, capped so
+           the time inputs don't stretch the whole card.
+         - The bottom action bar widens to match the content.
+         ============================================================ */
+      @media screen and (min-width: 1024px) and (pointer: fine) {
+        .wrap { max-width: 1320px; }
+        .bar-inner { max-width: 1320px; }
+        .cards-grid {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 24px;
+          align-items: start;
+          margin-bottom: 24px;
+        }
+        /* The grid gap replaces the cards' stacked bottom margin. */
+        .cards-grid > .card { margin-bottom: 0; }
+        .cards-grid > section.card:not([data-section]) { grid-column: 1 / -1; }
+        /* Job details: fields two-up inside the full-width card. */
+        #job-details-card {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          column-gap: 20px;
+        }
+        #job-details-card > h2,
+        #job-details-card > .grid2,
+        #job-details-card > .loc-deferred-line { grid-column: 1 / -1; }
+        #job-details-card .field,
+        #job-details-card .grid2,
+        #job-details-card .seg { max-width: none; }
+        /* Times / Signature: keep their controls a comfortable
+           width inside the full-width cards. */
+        #times-card .times-grid { max-width: 720px; }
+        #sig-card .field { max-width: 700px; }
+      }
+
     </style>
   </head>
   <body>
@@ -1712,7 +1766,11 @@
         </span>
       </div>
 
-      <!-- Job header -->
+      <!-- Job header. The .cards-grid wrapper groups every form
+           card so the desktop wide layout (see the stylesheet) can
+           pair the checklist sections two-up; on phones it is a
+           plain block and changes nothing. -->
+      <div class="cards-grid">
       <section class="card" aria-label="Job details" id="job-details-card">
         <h2 data-i18n="jobDetails">Job details</h2>
         <div class="field">
@@ -2657,6 +2715,7 @@
         <p class="final-day-status hidden" id="final-day-status"></p>
         <p class="insp-gate-msg" id="insp-gate-msg-finalday" hidden></p>
       </section>
+      </div><!-- /.cards-grid -->
 
       <div class="reset-row">
         <button type="button" class="reset-btn" id="btn-reset">Start over — clear this job's saved progress</button>
