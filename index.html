@@ -38,6 +38,7 @@
         --ok: #0b7038;
         --ok-soft: #e3f2e7;
         --danger: #b3261e;
+        --danger-soft: #fdecea;
         --radius: 14px;
       }
       @media (prefers-color-scheme: dark) {
@@ -61,6 +62,7 @@
           --ok: #4cc06c;
           --ok-soft: #1e3325;
           --danger: #f0766c;
+          --danger-soft: #40201c;
         }
       }
       * { box-sizing: border-box; }
@@ -797,11 +799,13 @@
 
       /* Inspection confirmation (Lead Tech side, under the driver
          picker in Vehicle & Equipment): the lead records that the
-         driver's separate inspection report came back — code +
-         result + confirm tap. Confirming stamps the time and the
-         lead's name, saves with the job, and prints on BOTH
-         reports: it is the driver's accountability record and the
-         lead's leadership record (assigned, followed up, verified). */
+         driver's separate inspection report came back — code entry
+         + confirm tap; the result is pulled automatically from the
+         submitted record, never picked by the lead. Confirming
+         stamps the time and the lead's name, saves with the job,
+         and prints on BOTH reports: it is the driver's
+         accountability record and the lead's leadership record
+         (assigned, followed up, verified). */
       .insp-confirm-block {
         border-top: 1px solid var(--line);
         margin-top: 14px; padding-top: 12px;
@@ -822,10 +826,25 @@
       .insp-status-text { font-size: 14px; color: var(--ink-soft); }
       .insp-confirm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
       @media (max-width: 430px) { .insp-confirm-grid { grid-template-columns: 1fr; } }
+      /* Automatic inspection result (read-only): filled in from the
+         driver's submitted Driver Report record once the lead enters
+         the confirmation code — the lead never picks a result.
+         Green = pass, Red = fail, gold = waiting for the record. */
+      .insp-auto-result {
+        font-size: 16px; font-weight: 800;
+        border: 1.5px solid var(--line); border-radius: 10px;
+        padding: 12px 13px; min-height: 50px;
+        display: flex; align-items: center;
+        color: var(--ink-soft); background: var(--surface-2);
+      }
+      .insp-auto-result.waiting { color: var(--gold-ink); background: var(--gold-soft); border-color: var(--gold-line); }
+      .insp-auto-result.pass { color: var(--ink); background: var(--ok-soft); border-color: var(--ok); }
+      .insp-auto-result.fail { color: var(--danger); background: var(--danger-soft); border-color: var(--danger); }
       .insp-confirmed-banner {
         background: var(--ok-soft); border: 1px solid var(--ok);
         border-radius: 12px; padding: 12px 14px; margin-bottom: 10px;
       }
+      .insp-confirmed-banner.fail { background: var(--danger-soft); border-color: var(--danger); }
       .insp-confirmed-banner .icb-title { font-weight: 800; font-size: 16px; margin: 0 0 4px; }
       .insp-confirmed-banner p { margin: 0 0 6px; font-size: 14.5px; }
       .insp-confirmed-banner p:last-of-type { margin-bottom: 0; }
@@ -1359,6 +1378,7 @@
         --ok: #1e9e50;
         --ok-soft: #e2f3e8;
         --danger: #b3261e;
+        --danger-soft: #fdecea;
         --radius: 14px;
         /* Local stacks only — the app must work fully offline, so no
            webfonts. Falls back to plain sans where no condensed face
@@ -1388,6 +1408,7 @@
           --ok: #4cc06c;
           --ok-soft: #1e3325;
           --danger: #f0766c;
+          --danger-soft: #40201c;
         }
       }
 
@@ -1936,8 +1957,11 @@
         </div>
         <!-- Inspection confirmation (Lead Tech): the driver hands
              back the confirmation code from the separate Driver
-             Report. Recording it here — code, result, and the
-             Confirm tap — stamps the completion time and the lead's
+             Report. The lead enters ONLY the code here — the result
+             is pulled automatically from the driver's submitted
+             inspection record (Green for a pass, Red for a fail;
+             waiting/pending while no record is found for the code).
+             Confirming stamps the completion time and the lead's
              name, saves with the job, and prints on both reports.
              Accountability: the driver signed and photographed the
              inspection. Leadership: the lead assigned it, followed
@@ -1962,12 +1986,8 @@
                 <input type="text" id="f-insp-code" placeholder="e.g. INS-00171-4K7Q" autocomplete="off" autocapitalize="characters" />
               </div>
               <div class="field">
-                <label class="flabel" for="f-insp-result">Inspection result (from the Driver Report)</label>
-                <select id="f-insp-result" class="lead-select" aria-label="Inspection result">
-                  <option value="">Select result…</option>
-                  <option value="Pass — no issues">Pass — no issues</option>
-                  <option value="Issues found">Issues found</option>
-                </select>
+                <span class="flabel" id="f-insp-result-label">Inspection result — from the driver's submitted report</span>
+                <div class="insp-auto-result waiting" id="f-insp-result-auto" role="status">Enter the confirmation code — the result fills in automatically.</div>
               </div>
             </div>
             <div class="sig-actions" style="margin-top:10px">
@@ -2013,12 +2033,8 @@
                   <input type="text" id="f-insp-code-2" placeholder="e.g. INS-00171-4K7Q" autocomplete="off" autocapitalize="characters" />
                 </div>
                 <div class="field">
-                  <label class="flabel" for="f-insp-result-2">Inspection result (from the Driver Report)</label>
-                  <select id="f-insp-result-2" class="lead-select" aria-label="Inspection result">
-                    <option value="">Select result…</option>
-                    <option value="Pass — no issues">Pass — no issues</option>
-                    <option value="Issues found">Issues found</option>
-                  </select>
+                  <span class="flabel" id="f-insp-result-label-2">Inspection result — from the driver's submitted report</span>
+                  <div class="insp-auto-result waiting" id="f-insp-result-auto-2" role="status">Enter the confirmation code — the result fills in automatically.</div>
                 </div>
               </div>
               <div class="sig-actions" style="margin-top:10px">
@@ -2067,12 +2083,8 @@
                   <input type="text" id="f-insp-code-3" placeholder="e.g. INS-00171-4K7Q" autocomplete="off" autocapitalize="characters" />
                 </div>
                 <div class="field">
-                  <label class="flabel" for="f-insp-result-3">Inspection result (from the Driver Report)</label>
-                  <select id="f-insp-result-3" class="lead-select" aria-label="Inspection result">
-                    <option value="">Select result…</option>
-                    <option value="Pass — no issues">Pass — no issues</option>
-                    <option value="Issues found">Issues found</option>
-                  </select>
+                  <span class="flabel" id="f-insp-result-label-3">Inspection result — from the driver's submitted report</span>
+                  <div class="insp-auto-result waiting" id="f-insp-result-auto-3" role="status">Enter the confirmation code — the result fills in automatically.</div>
                 </div>
               </div>
               <div class="sig-actions" style="margin-top:10px">
@@ -2121,12 +2133,8 @@
                   <input type="text" id="f-insp-code-4" placeholder="e.g. INS-00171-4K7Q" autocomplete="off" autocapitalize="characters" />
                 </div>
                 <div class="field">
-                  <label class="flabel" for="f-insp-result-4">Inspection result (from the Driver Report)</label>
-                  <select id="f-insp-result-4" class="lead-select" aria-label="Inspection result">
-                    <option value="">Select result…</option>
-                    <option value="Pass — no issues">Pass — no issues</option>
-                    <option value="Issues found">Issues found</option>
-                  </select>
+                  <span class="flabel" id="f-insp-result-label-4">Inspection result — from the driver's submitted report</span>
+                  <div class="insp-auto-result waiting" id="f-insp-result-auto-4" role="status">Enter the confirmation code — the result fills in automatically.</div>
                 </div>
               </div>
               <div class="sig-actions" style="margin-top:10px">
@@ -3742,6 +3750,7 @@
             pill.className = "insp-status-pill done";
             txt.textContent = "";
             banner.classList.remove("hidden");
+            banner.classList.toggle("fail", conf.result === "Issues found");
             form.classList.add("hidden");
             var det = $("insp-confirmed-details-" + n);
             if (det) {
@@ -3769,45 +3778,211 @@
             form.classList.remove("hidden");
           }
         }
+        /* ---------- Automatic inspection result (from the record) ----------
+           The lead NEVER picks the inspection result. When they type
+           the driver's confirmation code, the app asks the Tech Notes
+           bridge for the submitted inspection record for that code
+           (GET ?inspcode=<code>, the same bridge that recorded the
+           Driver Inspection Report when the driver submitted it
+           through the portal) and shows the result from that record:
+           Green for a pass, Red for a fail. While no record is found
+           for the code — not submitted yet, offline, bridge
+           unreachable — the pair shows waiting/pending and Confirm
+           stays unrecorded; the 60-second signal poll keeps
+           re-checking pending codes, so the result fills in on its
+           own once the driver's report lands. The canonical result
+           strings match the portal's own wording, so the saved
+           confirmation, the PDFs, and the checklist submission are
+           unchanged. */
+        var inspLookup = [];
+        for (var _li = 0; _li < SLOT_COUNT; _li++) { inspLookup.push({ code: "", status: "idle", result: "" }); }
+        var inspLookupBusy = {};
+        var inspLookupTimers = {};
+        var inspLookupCallbacks = {};
+        function inspCodeId(i) { return i === 0 ? "f-insp-code" : "f-insp-code-" + (i + 1); }
+        function inspAutoId(i) { return i === 0 ? "f-insp-result-auto" : "f-insp-result-auto-" + (i + 1); }
+        function inspCodeValue(i) { var el = $(inspCodeId(i)); return el ? el.value.trim().toUpperCase() : ""; }
+        function normalizeInspResult(raw) {
+          if (typeof raw !== "string") { return ""; }
+          var s = raw.toLowerCase();
+          if (s.indexOf("pass") >= 0) { return "Pass — no issues"; }
+          if (s.indexOf("issue") >= 0 || s.indexOf("fail") >= 0) { return "Issues found"; }
+          return "";
+        }
+        function extractInspResult(data) {
+          if (!data || typeof data !== "object") { return ""; }
+          var raw = data.result ||
+            (data.inspection && data.inspection.result) ||
+            (data.record && data.record.result) || "";
+          return normalizeInspResult(raw);
+        }
+        function renderInspAutoResult(i) {
+          var el = $(inspAutoId(i));
+          if (!el) { return; }
+          var code = inspCodeValue(i);
+          var lk = inspLookup[i];
+          if (!code) {
+            el.className = "insp-auto-result waiting";
+            el.textContent = "Enter the confirmation code — the result fills in automatically.";
+            return;
+          }
+          if (lk.code !== code || lk.status === "idle") {
+            el.className = "insp-auto-result waiting";
+            el.textContent = "Waiting — enter the code, then tap Confirm to pull the result from the driver's submitted report.";
+            return;
+          }
+          if (lk.status === "checking") {
+            el.className = "insp-auto-result waiting";
+            el.textContent = "Checking the submitted inspection record…";
+            return;
+          }
+          if (lk.status === "found" && lk.result) {
+            if (lk.result === "Issues found") {
+              el.className = "insp-auto-result fail";
+              el.textContent = "✗ Fail — issues found (from the driver's submitted report)";
+            } else {
+              el.className = "insp-auto-result pass";
+              el.textContent = "✓ Pass — no issues (from the driver's submitted report)";
+            }
+            return;
+          }
+          el.className = "insp-auto-result waiting";
+          el.textContent = "Waiting — no inspection record found for this code yet. It fills in automatically once the driver's report is on file.";
+        }
+        function finishInspLookup(i, found) {
+          var cb = inspLookupCallbacks[i];
+          inspLookupCallbacks[i] = null;
+          if (cb) { cb(found); }
+        }
+        function lookupInspectionResult(i, onDone) {
+          var code = inspCodeValue(i);
+          if (!code) {
+            inspLookup[i] = { code: "", status: "idle", result: "" };
+            renderInspAutoResult(i);
+            if (onDone) { onDone(false); }
+            return;
+          }
+          if (inspLookup[i].code === code && inspLookup[i].status === "found") {
+            renderInspAutoResult(i);
+            if (onDone) { onDone(true); }
+            return;
+          }
+          if (onDone) { inspLookupCallbacks[i] = onDone; }
+          if (inspLookupBusy[i]) { renderInspAutoResult(i); return; }
+          inspLookup[i] = { code: code, status: "checking", result: "" };
+          renderInspAutoResult(i);
+          if (!NOTES_API_URL || typeof fetch === "undefined" || navigator.onLine === false) {
+            inspLookup[i] = { code: code, status: "pending", result: "" };
+            renderInspAutoResult(i);
+            finishInspLookup(i, false);
+            return;
+          }
+          inspLookupBusy[i] = true;
+          var job = $("f-job") ? $("f-job").value.trim() : "";
+          var url = NOTES_API_URL + "?inspcode=" + encodeURIComponent(code) +
+            (job ? "&job=" + encodeURIComponent(job) : "");
+          fetch(url, { method: "GET" }).then(function (resp) {
+            if (!resp || resp.status !== 200) { return null; }
+            return resp.json();
+          }, function () { return null; }).then(function (data) {
+            inspLookupBusy[i] = false;
+            if (inspCodeValue(i) !== code) { renderInspAutoResult(i); finishInspLookup(i, false); return; }
+            var result = extractInspResult(data);
+            if (result) { inspLookup[i] = { code: code, status: "found", result: result }; }
+            else { inspLookup[i] = { code: code, status: "pending", result: "" }; }
+            renderInspAutoResult(i);
+            finishInspLookup(i, !!result);
+          }, function () {
+            inspLookupBusy[i] = false;
+            if (inspCodeValue(i) === code) {
+              inspLookup[i] = { code: code, status: "pending", result: "" };
+              renderInspAutoResult(i);
+            }
+            finishInspLookup(i, false);
+          });
+        }
+        function resetInspLookup(i) {
+          inspLookup[i] = { code: "", status: "idle", result: "" };
+          inspLookupCallbacks[i] = null;
+          renderInspAutoResult(i);
+        }
+        /* Re-check codes that are still waiting for their record —
+           called from the 60-second bridge signal poll, so a result
+           appears on its own once the driver's report is filed. */
+        function refreshPendingInspLookups() {
+          for (var i = 0; i < SLOT_COUNT; i++) {
+            if (getSlotConfirmation(i).at) { continue; }
+            if (!inspCodeValue(i)) { continue; }
+            if (inspLookup[i].status === "found" && inspLookup[i].code === inspCodeValue(i)) { continue; }
+            lookupInspectionResult(i);
+          }
+        }
+        for (var _ci3 = 0; _ci3 < SLOT_COUNT; _ci3++) {
+          (function (i) {
+            var codeEl = $(inspCodeId(i));
+            if (!codeEl) { return; }
+            codeEl.addEventListener("input", function () {
+              var code = inspCodeValue(i);
+              if (inspLookup[i].code !== code) {
+                inspLookup[i] = { code: code, status: code ? "checking" : "idle", result: "" };
+              }
+              renderInspAutoResult(i);
+              clearTimeout(inspLookupTimers[i]);
+              if (code) {
+                inspLookupTimers[i] = setTimeout(function () { lookupInspectionResult(i); }, 700);
+              }
+            });
+            codeEl.addEventListener("change", function () { lookupInspectionResult(i); });
+            renderInspAutoResult(i);
+          })(_ci3);
+        }
+        /* Shared Confirm flow for every slot: the lead supplies ONLY
+           the code. Confirm pulls the result from the submitted
+           record first; only a found record can be confirmed, and
+           confirming stamps the time + the lead's name exactly as
+           before (setSlotConfirmation / the confirmed banner). */
+        function attemptConfirmInspection(i) {
+          var codeEl = $(inspCodeId(i));
+          var code = inspCodeValue(i);
+          if (!vehicleSlots[i].driver) {
+            toast("Pick who will do the vehicle inspection first");
+            var s = $(slotDriverId(i));
+            if (s && s.scrollIntoView) { try { s.scrollIntoView({ block: "center" }); } catch (e) { s.scrollIntoView(); } }
+            return;
+          }
+          if (!code) {
+            toast("Enter the confirmation code from the driver's report first");
+            if (codeEl) {
+              if (codeEl.scrollIntoView) { try { codeEl.scrollIntoView({ block: "center" }); } catch (e) { codeEl.scrollIntoView(); } }
+              try { codeEl.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+            }
+            return;
+          }
+          var finish = function () {
+            setSlotConfirmation(i, { at: new Date().toISOString(), code: code, result: inspLookup[i].result });
+            toast("Inspection confirmed — recorded on the report ✓");
+          };
+          if (inspLookup[i].code === code && inspLookup[i].status === "found" && inspLookup[i].result) { finish(); return; }
+          toast("Checking the driver's submitted report for that code…");
+          lookupInspectionResult(i, function (found) {
+            if (found) { finish(); }
+            else { toast("No inspection record found for that code yet — it stays waiting until the driver's report is on file"); }
+          });
+        }
+
         for (var _ci2 = 1; _ci2 < SLOT_COUNT; _ci2++) {
           (function (i) {
             var n = i + 1;
             var btn = $("btn-confirm-insp-" + n);
             if (btn) {
-              btn.addEventListener("click", function () {
-                var codeEl = $("f-insp-code-" + n);
-                var resEl = $("f-insp-result-" + n);
-                var code = codeEl ? codeEl.value.trim().toUpperCase() : "";
-                var result = resEl ? resEl.value : "";
-                if (!vehicleSlots[i].driver) {
-                  toast("Pick who will do the vehicle inspection first");
-                  var s = $(slotDriverId(i));
-                  if (s && s.scrollIntoView) { try { s.scrollIntoView({ block: "center" }); } catch (e) { s.scrollIntoView(); } }
-                  return;
-                }
-                if (!code) {
-                  toast("Enter the confirmation code from the driver's report first");
-                  if (codeEl) {
-                    if (codeEl.scrollIntoView) { try { codeEl.scrollIntoView({ block: "center" }); } catch (e) { codeEl.scrollIntoView(); } }
-                    try { codeEl.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
-                  }
-                  return;
-                }
-                if (!result) {
-                  toast("Select the inspection result from the driver's report");
-                  if (resEl) { try { resEl.focus(); } catch (e) { /* ignore */ } }
-                  return;
-                }
-                setSlotConfirmation(i, { at: new Date().toISOString(), code: code, result: result });
-                toast("Inspection confirmed — recorded on the report ✓");
-              });
+              btn.addEventListener("click", function () { attemptConfirmInspection(i); });
             }
             var undo = $("btn-undo-insp-" + n);
             if (undo) {
               undo.addEventListener("click", function () {
                 setSlotConfirmation(i, { at: null, code: "", result: "" });
                 var codeEl2 = $("f-insp-code-" + n); if (codeEl2) { codeEl2.value = ""; }
-                var resEl2 = $("f-insp-result-" + n); if (resEl2) { resEl2.value = ""; }
+                resetInspLookup(i);
               });
             }
             updateSlotConfirmUI(i);
@@ -3965,7 +4140,14 @@
         }
         function fetchInspectionStarts() { fetchBridgePairs("starts", "starts", inspectionStarts); }
         function fetchJuanBypass() { fetchBridgePairs("juanbypass", "bypassed", inspectionBypassed); }
-        function fetchInspectionSignals() { fetchInspectionStarts(); fetchJuanBypass(); }
+        function fetchInspectionSignals() {
+          fetchInspectionStarts();
+          fetchJuanBypass();
+          // Also re-pull any confirmation code still waiting on its
+          // submitted inspection record, so its result fills in
+          // automatically once the driver's report lands.
+          if (typeof refreshPendingInspLookups === "function") { refreshPendingInspLookups(); }
+        }
         var startsLoadTimer = null;
         function scheduleStartsFetch() {
           clearTimeout(startsLoadTimer);
@@ -6494,8 +6676,8 @@
             setSlotConfirmation(rsti, { at: null, code: "", result: "" }, true);
             if (rsti > 0) {
               var rstCode = $("f-insp-code-" + (rsti + 1)); if (rstCode) { rstCode.value = ""; }
-              var rstRes = $("f-insp-result-" + (rsti + 1)); if (rstRes) { rstRes.value = ""; }
             }
+            if (typeof resetInspLookup === "function") { resetInspLookup(rsti); }
           }
           inspectionStarts = [];
           inspectionBypassed = [];
@@ -6505,7 +6687,6 @@
           if (typeof updateProgress === "function") { updateProgress(); }
           if (typeof setInspectionConfirmation === "function") { setInspectionConfirmation({ at: null, code: "", result: "" }, true); }
           var inspCodeEl = $("f-insp-code"); if (inspCodeEl) { inspCodeEl.value = ""; }
-          var inspResEl = $("f-insp-result"); if (inspResEl) { inspResEl.value = ""; }
           sigSignedAt = null;
           finalDayAt = null;
           completedAt = null;
@@ -7541,6 +7722,7 @@
             pill.className = "insp-status-pill done";
             txt.textContent = "";
             banner.classList.remove("hidden");
+            banner.classList.toggle("fail", inspectionResult === "Issues found");
             form.classList.add("hidden");
             var det = $("insp-confirmed-details");
             if (det) {
@@ -7580,40 +7762,14 @@
         }
         var btnConfirmInsp = $("btn-confirm-insp");
         if (btnConfirmInsp) {
-          btnConfirmInsp.addEventListener("click", function () {
-            var codeEl = $("f-insp-code");
-            var resEl = $("f-insp-result");
-            var code = codeEl ? codeEl.value.trim().toUpperCase() : "";
-            var result = resEl ? resEl.value : "";
-            if (!inspectionDriver) {
-              toast("Pick who will do the vehicle inspection first");
-              var s = $("f-inspection-driver");
-              if (s && s.scrollIntoView) { try { s.scrollIntoView({ block: "center" }); } catch (e) { s.scrollIntoView(); } }
-              return;
-            }
-            if (!code) {
-              toast("Enter the confirmation code from the driver's report first");
-              if (codeEl) {
-                if (codeEl.scrollIntoView) { try { codeEl.scrollIntoView({ block: "center" }); } catch (e) { codeEl.scrollIntoView(); } }
-                try { codeEl.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
-              }
-              return;
-            }
-            if (!result) {
-              toast("Select the inspection result from the driver's report");
-              if (resEl) { try { resEl.focus(); } catch (e) { /* ignore */ } }
-              return;
-            }
-            setInspectionConfirmation({ at: new Date().toISOString(), code: code, result: result });
-            toast("Inspection confirmed — recorded on the report ✓");
-          });
+          btnConfirmInsp.addEventListener("click", function () { attemptConfirmInspection(0); });
         }
         var btnUndoInsp = $("btn-undo-insp");
         if (btnUndoInsp) {
           btnUndoInsp.addEventListener("click", function () {
             setInspectionConfirmation({ at: null, code: "", result: "" });
             var codeEl = $("f-insp-code"); if (codeEl) { codeEl.value = ""; }
-            var resEl = $("f-insp-result"); if (resEl) { resEl.value = ""; }
+            if (typeof resetInspLookup === "function") { resetInspLookup(0); }
           });
         }
         // The status pill follows the assignment: refresh it whenever
@@ -8275,9 +8431,10 @@
                 // records the lead's confirmation — not even when
                 // it is submitted on the lead's own phone (the
                 // lead-as-driver case). The pair turns Green only
-                // when the lead enters this confirmation code (and
-                // the result) in that slot's Inspection Confirmation
-                // block and taps Confirm: that entry is the lead's
+                // when the lead enters this confirmation code in
+                // that slot's Inspection Confirmation block and taps
+                // Confirm (the result is pulled from this submitted
+                // record automatically): that entry is the lead's
                 // verification step. The driver hands the code over
                 // with the "Text lead" button above.
               }
@@ -8583,8 +8740,8 @@
             setSlotConfirmation(rsti, { at: null, code: "", result: "" }, true);
             if (rsti > 0) {
               var rstCode = $("f-insp-code-" + (rsti + 1)); if (rstCode) { rstCode.value = ""; }
-              var rstRes = $("f-insp-result-" + (rsti + 1)); if (rstRes) { rstRes.value = ""; }
             }
+            if (typeof resetInspLookup === "function") { resetInspLookup(rsti); }
           }
           inspectionStarts = [];
           inspectionBypassed = [];
@@ -8594,7 +8751,6 @@
           if (typeof updateProgress === "function") { updateProgress(); }
           if (typeof setInspectionConfirmation === "function") { setInspectionConfirmation({ at: null, code: "", result: "" }, true); }
           var inspCodeEl2 = $("f-insp-code"); if (inspCodeEl2) { inspCodeEl2.value = ""; }
-          var inspResEl2 = $("f-insp-result"); if (inspResEl2) { inspResEl2.value = ""; }
           sigSignedAt = null;
           finalDayAt = null;
           completedAt = null;
