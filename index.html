@@ -4265,7 +4265,7 @@
            it no longer feeds the dropdown options. */
         var DRIVERS_CREW_ONLY = ["Nathan Schwaber", "Andrew Turner"];
         var DRIVER_MATCH_ROSTER = DRIVERS.concat(DRIVERS_CREW_ONLY);
-        var VEHICLES = ["BKV-6553 — Ford E-350 Passenger", "BKT-5273 — Isuzu NPR", "BKT-4710 — Ford E-350 Box Truck", "BKV-5909 — Chrysler Pacifica"];
+        var VEHICLES = ["BKV-6553 — Ford E-350 Passenger", "BKT-5273 — Isuzu NPR", "BKT-4710 — Ford E-350 Box Truck", "BKV-7903 — Chrysler Pacifica"];
         var SLOT_COUNT = 4;
         var vehicleSlots = [];
         for (var _si = 0; _si < SLOT_COUNT; _si++) { vehicleSlots.push({ vehicle: "", driver: "" }); }
@@ -4392,7 +4392,7 @@
         function refreshDriverOptions() { for (var i = 0; i < SLOT_COUNT; i++) { refreshDriverOptionsFor(i); } }
         /* ---------- Passenger-vehicle rotation (fairness block) ----------
            The lead drives the crew in one of the two passenger
-           vehicles — the Chrysler Pacifica (BKV-5909) or the Ford
+           vehicles — the Chrysler Pacifica (BKV-7903) or the Ford
            E-350 Passenger (BKV-6553). A lead who took one of them
            on their last job must take the OTHER one next time:
            the one they took last is DISABLED in their dropdown
@@ -4401,7 +4401,7 @@
            Each lead's last passenger vehicle is tracked
            separately, keyed by lead name, in localStorage so it
            persists across jobs on that phone. */
-        var PASSENGER_VEHICLE_UNITS = ["BKV-5909", "BKV-6553"];
+        var PASSENGER_VEHICLE_UNITS = ["BKV-7903", "BKV-6553"];
         var LAST_PASSENGER_KEY = "bkpackz-ltc:last-passenger-vehicle";
         function getLastPassengerVehicles() {
           try {
@@ -4466,7 +4466,7 @@
           if (rotHint) {
             var ownUnit = vehicleSlots[i].vehicle ? vehicleSlots[i].vehicle.split(" ")[0] : "";
             if (blockedUnit && ownUnit !== blockedUnit) {
-              rotHint.textContent = (blockedUnit === "BKV-5909") ? t("rotBlockedPacifica") : t("rotBlockedE350");
+              rotHint.textContent = (blockedUnit === "BKV-7903") ? t("rotBlockedPacifica") : t("rotBlockedE350");
               rotHint.hidden = false;
             } else {
               rotHint.textContent = "";
