@@ -6917,13 +6917,34 @@
             storageRemove(currentKey);
           }
           currentKey = key;
-          if (storageSet(key, JSON.stringify(snapshot()))) {
+          var snap = snapshot();
+          var snapJson = JSON.stringify(snap);
+          if (storageSet(key, snapJson)) {
             // Remember which job was touched last, so reopening a plain
             // link (no job in the URL) can find its in-progress checklist.
             storageSet(SAVE_PREFIX + "last", key);
+            // Backup copy of the same snapshot under a stable
+            // job + date key, so restore can still recover today's
+            // progress if the primary slot's key no longer matches
+            // how the checklist was reopened.
+            var backupJob = (snap.fields && typeof snap.fields["f-job"] === "string" && snap.fields["f-job"].trim() !== "") ? snap.fields["f-job"].trim() : "blank";
+            storageSet(SAVE_PREFIX + "backup|" + backupJob + "|" + todayISO(), snapJson);
             flashSaved();
           }
         }
+
+        // Flush progress when the tech switches apps or closes the
+        // tab — the last change may not have triggered a save yet.
+        // saveState is cheap and idempotent; the try/catch guards
+        // against the event landing before the app state exists.
+        window.addEventListener("pagehide", function () {
+          try { saveState(); } catch (e) { /* state not ready */ }
+        });
+        document.addEventListener("visibilitychange", function () {
+          if (document.visibilityState === "hidden") {
+            try { saveState(); } catch (e) { /* state not ready */ }
+          }
+        });
 
         function applyState(s) {
           if (!s || typeof s !== "object") { return false; }
@@ -7130,7 +7151,67 @@
         // Restore this job's saved progress, if any (URL prefill already applied).
         applyLanguage(currentLang, true);
         currentKey = stateKey();
+
+        // Count of ticked boxes in a saved snapshot — v2 saves key
+        // checks by item, v1 saves are a positional array; both
+        // count the same way here.
+        function countCheckedBoxes(s) {
+          if (!s || !s.checks) { return 0; }
+          var n = 0;
+          if (Array.isArray(s.checks)) {
+            s.checks.forEach(function (c) { if (c) { n++; } });
+          } else if (typeof s.checks === "object") {
+            Object.keys(s.checks).forEach(function (k) { if (s.checks[k]) { n++; } });
+          }
+          return n;
+        }
+
+        // Fallback hunt for today's lost progress: every save slot
+        // dated today whose saved date is today (or blank). When a
+        // job is on screen, only a save for that same job counts;
+        // with no job on screen, the save with the most boxes
+        // ticked wins. Backup slots are skipped — restore tries
+        // the backup key separately below.
+        function scanTodaySaves() {
+          var today = todayISO();
+          var suffix = "|" + today;
+          var currentJob = $("f-job").value.trim();
+          var candidates = [];
+          try {
+            for (var i = 0; i < window.localStorage.length; i++) {
+              var k = window.localStorage.key(i);
+              if (!k || k === currentKey) { continue; }
+              if (k.indexOf(SAVE_PREFIX) !== 0) { continue; }
+              if (k.indexOf(SAVE_PREFIX + "backup|") === 0) { continue; }
+              if (k.slice(k.length - suffix.length) !== suffix) { continue; }
+              var craw = storageGet(k);
+              if (!craw) { continue; }
+              var cp = null;
+              try { cp = JSON.parse(craw); } catch (e) { continue; }
+              if (!cp || typeof cp !== "object") { continue; }
+              var cdate = (cp.fields && typeof cp.fields["f-date"] === "string") ? cp.fields["f-date"] : "";
+              if (cdate !== "" && cdate !== today) { continue; }
+              candidates.push({ key: k, parsed: cp, checked: countCheckedBoxes(cp) });
+            }
+          } catch (e) { /* storage unavailable — no candidates */ }
+          if (!candidates.length) { return null; }
+          var pool = candidates;
+          if (currentJob) {
+            pool = candidates.filter(function (c) {
+              var cj = (c.parsed.fields && typeof c.parsed.fields["f-job"] === "string") ? c.parsed.fields["f-job"].trim() : "";
+              return cj === currentJob;
+            });
+            if (!pool.length) { return null; }
+          }
+          var best = pool[0];
+          for (var j = 1; j < pool.length; j++) {
+            if (pool[j].checked > best.checked) { best = pool[j]; }
+          }
+          return best;
+        }
+
         (function restore() {
+          var today = todayISO();
           var raw = storageGet(currentKey);
           if (!raw && !params.get("job") && !params.get("customer")) {
             // Plain link with nothing pre-filled: fall back to the job this
@@ -7141,16 +7222,49 @@
               if (lastRaw) { raw = lastRaw; currentKey = lastKey; }
             }
           }
-          if (!raw) { return; }
-          try {
-            var parsedSave = JSON.parse(raw);
-            var savedDate = (parsedSave && parsedSave.fields && typeof parsedSave.fields["f-date"] === "string") ? parsedSave.fields["f-date"] : "";
-            if (savedDate !== "" && savedDate !== todayISO()) { return; }
-            if (applyState(parsedSave)) {
+          var exactParsed = null;
+          if (raw) {
+            try { exactParsed = JSON.parse(raw); } catch (e) { exactParsed = null; }
+            if (exactParsed) {
+              var savedDate = (exactParsed.fields && typeof exactParsed.fields["f-date"] === "string") ? exactParsed.fields["f-date"] : "";
+              if (savedDate !== "" && savedDate !== today) { return; }
+            }
+          }
+          if (exactParsed && checklistHasProgress(exactParsed)) {
+            if (applyState(exactParsed)) {
               currentKey = stateKey();
               $("save-status").textContent = t("pickedUp");
             }
-          } catch (e) { /* corrupted save — start fresh */ }
+            return;
+          }
+          // The exact slot is missing or holds no progress (e.g. the
+          // checklist was reopened under a slightly different job /
+          // customer key): hunt today's other saves for the work.
+          var found = scanTodaySaves();
+          if (found && applyState(found.parsed)) {
+            currentKey = found.key;
+            $("save-status").textContent = t("pickedUp");
+            return;
+          }
+          // Last resort: today's backup copy for the job on screen.
+          var onScreenJob = $("f-job").value.trim();
+          var backupRaw = storageGet(SAVE_PREFIX + "backup|" + (onScreenJob || "blank") + "|" + today);
+          if (backupRaw) {
+            try {
+              var backupParsed = JSON.parse(backupRaw);
+              if (backupParsed && applyState(backupParsed)) {
+                currentKey = stateKey();
+                $("save-status").textContent = t("pickedUp");
+                return;
+              }
+            } catch (e) { /* corrupted backup — fall through */ }
+          }
+          // Nothing better found: keep the exact slot's save (an
+          // identity-only auto-save still restores the job details).
+          if (exactParsed && applyState(exactParsed)) {
+            currentKey = stateKey();
+            $("save-status").textContent = t("pickedUp");
+          }
         })();
 
         /* ---------- Warehouse start gate (mobile only) ----------
