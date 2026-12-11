@@ -7216,6 +7216,41 @@
           }
           return false;
         }
+        /* Second-session exemption (Juan, Dec 10, 2026): the
+           warehouse rule guards the FIRST start of the day only.
+           Once this device has a save for TODAY under a DIFFERENT
+           job + date key with whStarted set — i.e. a session was
+           already started (or completed) today, which on mobile
+           means its own start passed the warehouse check — a later
+           session the same day starts anywhere, so a crew running
+           two jobs back-to-back can open the second job's checklist
+           (and its inspection / carry-over) at the jobsite without
+           returning to the warehouse. The first start of the day is
+           unchanged, and the per-task Geotag stamps are untouched. */
+        function earlierSessionStartedToday() {
+          var today = todayISO();
+          var suffix = "|" + today;
+          var cur = null;
+          try { cur = stateKey(); } catch (e) { /* no identity yet */ }
+          try {
+            for (var i = 0; i < window.localStorage.length; i++) {
+              var k = window.localStorage.key(i);
+              if (!k || k === cur) { continue; }
+              if (k.indexOf(SAVE_PREFIX) !== 0) { continue; }
+              if (k.slice(k.length - suffix.length) !== suffix) { continue; }
+              var raw = storageGet(k);
+              if (!raw) { continue; }
+              try {
+                var s = JSON.parse(raw);
+                if (s && s.whStarted) {
+                  var fd = s.fields && s.fields["f-date"];
+                  if (!fd || fd === today) { return true; }
+                }
+              } catch (e) { /* unreadable save — keep looking */ }
+            }
+          } catch (e) { /* storage unavailable — no exemption */ }
+          return false;
+        }
         function startGateCleared() {
           if (!startGateApplies()) { return true; }
           var key = stateKey();
@@ -7226,6 +7261,7 @@
               if (checklistHasProgress(JSON.parse(raw))) { startGatePassedKeys[key] = true; return true; }
             } catch (e) { /* unreadable save — treat as fresh */ }
           }
+          if (earlierSessionStartedToday()) { startGatePassedKeys[key] = true; return true; }
           return false;
         }
         function refreshStartGate() {
