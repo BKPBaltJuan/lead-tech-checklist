@@ -1948,7 +1948,7 @@
         <div class="grid2">
           <div class="field">
             <label class="flabel" for="f-date" data-i18n="date">Date</label>
-            <input type="date" id="f-date" />
+            <input type="date" id="f-date" readonly />
           </div>
           <div class="field">
             <label class="flabel" for="f-job" data-i18n="jobNumber">Job number</label>
@@ -3218,6 +3218,16 @@
           </section>
         </div>
 
+        <div id="dp-blocked-view" class="hidden">
+          <section class="card" style="text-align:center">
+            <h2 id="dp-blocked-title" style="font-size:23px;text-transform:none;letter-spacing:0;color:var(--heading);margin-bottom:8px">Inspection locked to today's job</h2>
+            <p id="dp-blocked-body" style="color:var(--ink-soft);margin:0 0 14px">Inspections are locked to the Lead Tech's job for today. This inspection can't start because it isn't tied to a checklist session for today. The Lead Tech has to start today's job checklist first and send a new inspection link.</p>
+            <div class="dp-actions">
+              <button type="button" class="btn btn-ghost" id="dp-btn-blocked-close">Back to Lead Tech checklist</button>
+            </div>
+          </section>
+        </div>
+
       </div>
     </div>
 
@@ -3365,6 +3375,8 @@
             errDescribe: "Describe the issue you found before submitting.",
             errSign: "Sign the inspection (type your full name and tap Sign) before submitting.",
             errSignName: "Type your full name to sign the inspection.",
+            blockedTitle: "Inspection locked to today's job",
+            blockedBody: "Inspections are locked to the Lead Tech's job for today. This inspection can't start because it isn't tied to a checklist session for today. The Lead Tech has to start today's job checklist first and send a new inspection link.",
             smsSuffixA: " Inspection (photos required): ",
             smsSuffixB: " You'll get a confirmation code at the end for your Lead Tech.",
             cSms: "Hi, my vehicle inspection is COMPLETE. Driver: {driver} · Job: {job} · Result: {result} · Photos: {photos} attached to my Driver Report · Confirmation code: {code} · Completed: {time}. Please record the code on the checklist to confirm.",
@@ -3425,6 +3437,8 @@
             errDescribe: "Describe el problema que encontraste antes de enviar.",
             errSign: "Firma la inspección (escribe tu nombre completo y toca Firmar) antes de enviar.",
             errSignName: "Escribe tu nombre completo para firmar la inspección.",
+            blockedTitle: "Inspección bloqueada al trabajo de hoy",
+            blockedBody: "Las inspecciones están bloqueadas al trabajo del Lead Tech para hoy. Esta inspección no puede comenzar porque no está vinculada a una sesión de lista de verificación de hoy. El Lead Tech tiene que iniciar primero la lista de verificación del trabajo de hoy y enviar un nuevo enlace de inspección.",
             smsSuffixA: " Inspección (se requieren fotos): ",
             smsSuffixB: " Al terminar recibirás un código de confirmación para tu Lead Tech.",
             cSms: "Hola, mi inspección del vehículo está COMPLETA. Conductor: {driver} · Trabajo: {job} · Resultado: {result} · Fotos: {photos} adjuntas a mi Reporte del Conductor · Código de confirmación: {code} · Completado: {time}. Por favor anota el código en la lista para confirmar.",
@@ -3725,6 +3739,8 @@
             errDescribe: "Descreva o problema que você encontrou antes de enviar.",
             errSign: "Assine a inspeção (digite seu nome completo e toque em Assinar) antes de enviar.",
             errSignName: "Digite seu nome completo para assinar a inspeção.",
+            blockedTitle: "Inspeção bloqueada para o trabalho de hoje",
+            blockedBody: "As inspeções estão bloqueadas para o trabalho do Lead Tech de hoje. Esta inspeção não pode começar porque não está vinculada a uma sessão de lista de verificação de hoje. O Lead Tech precisa iniciar primeiro a lista de verificação do trabalho de hoje e enviar um novo link de inspeção.",
             smsSuffixA: " Inspeção (fotos necessárias): ",
             smsSuffixB: " Ao terminar, você receberá um código de confirmação para seu Lead Tech.",
             cSms: "Olá, minha inspeção do veículo está COMPLETA. Motorista: {driver} · Trabalho: {job} · Resultado: {result} · Fotos: {photos} anexadas ao meu Relatório do Motorista · Código de confirmação: {code} · Concluída: {time}. Por favor, registre o código na lista para confirmar.",
@@ -4319,6 +4335,8 @@
           if (driver) { q.push("driver=" + encodeURIComponent(driver)); }
           if (vehicleLabel) { q.push("vehicle=" + encodeURIComponent(vehicleLabel.split(" ")[0])); }
           if (lead) { q.push("lead=" + encodeURIComponent(lead)); }
+          var sdateVal = $("f-date") ? $("f-date").value.trim() : "";
+          if (sdateVal) { q.push("sdate=" + encodeURIComponent(sdateVal)); }
           // Per-driver settings (fixed defaults set by Juan): the driver's
           // predetermined language always rides in the link; the
           // assistance flags ride too — assist=1 turns on the
@@ -6608,6 +6626,7 @@
             FIELD_IDS.forEach(function (id) {
               if (typeof s.fields[id] === "string") { $(id).value = s.fields[id]; }
             });
+            $("f-date").value = todayISO();
             // Lead restore: the saved value is a plain name — route it
             // through setLeadValue so one of the three selects and any
             // other name lands in the Other text field. (The generic
@@ -6819,7 +6838,10 @@
           }
           if (!raw) { return; }
           try {
-            if (applyState(JSON.parse(raw))) {
+            var parsedSave = JSON.parse(raw);
+            var savedDate = (parsedSave && parsedSave.fields && typeof parsedSave.fields["f-date"] === "string") ? parsedSave.fields["f-date"] : "";
+            if (savedDate !== "" && savedDate !== todayISO()) { return; }
+            if (applyState(parsedSave)) {
               currentKey = stateKey();
               $("save-status").textContent = t("pickedUp");
             }
@@ -7098,6 +7120,7 @@
           { customer: "Sara Groveman", job: "737-26-00186", type: "", date: "", lead: "" },
           { customer: "Ivanna Burrell", job: "737-26-00187", type: "contents manipulation", date: "2026-12-05", lead: "Jennifer Perez" },
           { customer: "Sgt. Marvin Adams", job: "737-26-00178", type: "Packout", date: "2026-12-08", lead: "Jennifer Perez" },
+          { customer: "Kylie Belanger", job: "737-26-00176", type: "Job Cleaning", date: "2026-12-11", lead: "Yasmin Resendez" },
           { customer: "Kylie Belanger", job: "737-26-00176", type: "Job Cleaning", date: "2026-12-07", lead: "Yasmin Resendez" },
           { customer: "Kylie Belanger", job: "737-26-00176", type: "Job Cleaning", date: "2026-12-08", lead: "Yasmin Resendez" },
           { customer: "Kylie Belanger", job: "737-26-00176", type: "Job Cleaning", date: "2026-12-09", lead: "Yasmin Resendez" },
@@ -7107,11 +7130,7 @@
           { customer: "Dawn Hines", job: "737-26-00190", type: "", date: "", lead: "" },
           { customer: "Aliah Faulkner", job: "737-26-00191", type: "", date: "", lead: "" },
           { customer: "Jean Brooks", job: "737-26-00192", type: "", date: "", lead: "" },
-          { customer: "Ashley Schoonmaker", job: "737-26-00193", type: "", date: "", lead: "" },
-          { customer: "Laura Allen", job: "737-26-00188", type: "Packout", date: "2026-12-11", lead: "Yasmin Resendez" },
-          { customer: "Aliah Faulkner", job: "737-26-00191", type: "Packout", date: "2026-12-11", lead: "" },
-          { customer: "Lorenzo Bryant", job: "737-26-00189", type: "Packout", date: "2026-12-11", lead: "" },
-          { customer: "Andrea White", job: "737-26-00194", type: "Packout", date: "2026-12-11", lead: "" }
+          { customer: "Ashley Schoonmaker", job: "737-26-00193", type: "", date: "", lead: "" }
         ];
 
         // The write box's autofill suggestions: one per customer +
@@ -9165,6 +9184,7 @@
         var dpSignedAt = null;
         var dpLastBlobUrl = null;
         var dpSubmitting = false;
+        var dpSessionDate = "";
 
         function dpRequiredPhotosTaken() {
           var n = 0;
@@ -9966,6 +9986,9 @@
           dpSetText("dp-btn-text-lead", L("textLead"));
           dpSetText("dp-btn-done", L("doneBtn"));
           dpSetText("dp-c-note", L("cNote"));
+          dpSetText("dp-blocked-title", L("blockedTitle"));
+          dpSetText("dp-blocked-body", L("blockedBody"));
+          dpSetText("dp-btn-blocked-close", L("back"));
           // Guided bar chrome.
           dpSetText("dp-g-listen-label", L("gListen"));
           dpSetText("dp-g-ok", L("gOk"));
@@ -10306,6 +10329,23 @@
               if (label === vehicleUnit || label.split(" ")[0] === vehicleUnit) { vehicleLabel = label; }
             });
           }
+          var sessionDate = (d.sdate !== undefined && d.sdate !== null && String(d.sdate).trim() !== "") ? String(d.sdate).trim() : ($("f-date") ? $("f-date").value.trim() : "");
+          dpSessionDate = sessionDate;
+          if (!job || !String(job).trim() || sessionDate !== todayISO()) {
+            var drvElBlocked = $("dp-driver");
+            var drvNameBlocked = driver || (drvElBlocked && drvElBlocked.value ? drvElBlocked.value.trim() : "");
+            var dstBlocked = driverSetting(drvNameBlocked);
+            var plangBlocked = (d.lang && DP_STRINGS[d.lang]) ? d.lang : (dstBlocked.lang || "en");
+            applyPortalLanguage(plangBlocked);
+            var formViewBlocked = $("dp-form-view"), confViewBlocked = $("dp-confirm-view"), blockedView = $("dp-blocked-view");
+            if (formViewBlocked) { formViewBlocked.classList.add("hidden"); }
+            if (confViewBlocked) { confViewBlocked.classList.add("hidden"); }
+            if (blockedView) { blockedView.classList.remove("hidden"); }
+            portal.classList.remove("hidden");
+            portal.scrollTop = 0;
+            if (wrapEl) { wrapEl.style.overflow = "hidden"; }
+            return;
+          }
           var sj = $("dp-sum-job"); if (sj) { sj.textContent = job || "—"; }
           var sc = $("dp-sum-customer"); if (sc) { sc.textContent = cust || "—"; }
           var sl = $("dp-sum-lead"); if (sl) { sl.textContent = lead || "—"; }
@@ -10336,6 +10376,8 @@
           var formView = $("dp-form-view"), confView = $("dp-confirm-view");
           if (formView) { formView.classList.remove("hidden"); }
           if (confView) { confView.classList.add("hidden"); }
+          var blockedViewNormal = $("dp-blocked-view");
+          if (blockedViewNormal) { blockedViewNormal.classList.add("hidden"); }
           hideDpError();
           // Per-driver language + assistance (Juan's settings):
           // the link's dlang / assist / hl params win; on this
@@ -10406,6 +10448,8 @@
         }
         var dpCloseBtn = $("dp-btn-close");
         if (dpCloseBtn) { dpCloseBtn.addEventListener("click", closeDriverPortal); }
+        var dpBlockedCloseBtn = $("dp-btn-blocked-close");
+        if (dpBlockedCloseBtn) { dpBlockedCloseBtn.addEventListener("click", closeDriverPortal); }
         var dpDoneBtn = $("dp-btn-done");
         if (dpDoneBtn) { dpDoneBtn.addEventListener("click", closeDriverPortal); }
 
@@ -10413,6 +10457,10 @@
         if (dpSubmitBtn) {
           dpSubmitBtn.addEventListener("click", function () {
             if (dpSubmitting) { return; }
+            if (dpSessionDate !== todayISO()) {
+              showDpError(dpStr(dpPortalLang || "en", "blockedBody"));
+              return;
+            }
             var driverEl = $("dp-driver");
             if (!driverEl || driverEl.value.trim() === "") {
               showDpError(dpStr(dpPortalLang || "en", "errNameFirst"));
@@ -10537,7 +10585,8 @@
             vehicle: params.get("vehicle") || undefined,
             lang: params.get("dlang") || undefined,
             assist: params.get("assist") || undefined,
-            hl: params.get("hl") || undefined
+            hl: params.get("hl") || undefined,
+            sdate: params.get("sdate") || undefined
           });
         }
 
