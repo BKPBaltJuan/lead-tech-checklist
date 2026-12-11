@@ -3377,6 +3377,8 @@
             errSignName: "Type your full name to sign the inspection.",
             blockedTitle: "Inspection locked to today's job",
             blockedBody: "Inspections are locked to the Lead Tech's job for today. This inspection can't start because it isn't tied to a checklist session for today. The Lead Tech has to start today's job checklist first and send a new inspection link.",
+            blockedDriverTitle: "Valid drivers only",
+            blockedDriverBody: "Only a valid driver can perform this inspection. The driver named for this inspection is not on the valid driver list. The Lead Tech has to assign a valid driver and send a new inspection link.",
             smsSuffixA: " Inspection (photos required): ",
             smsSuffixB: " You'll get a confirmation code at the end for your Lead Tech.",
             cSms: "Hi, my vehicle inspection is COMPLETE. Driver: {driver} · Job: {job} · Result: {result} · Photos: {photos} attached to my Driver Report · Confirmation code: {code} · Completed: {time}. Please record the code on the checklist to confirm.",
@@ -3439,6 +3441,8 @@
             errSignName: "Escribe tu nombre completo para firmar la inspección.",
             blockedTitle: "Inspección bloqueada al trabajo de hoy",
             blockedBody: "Las inspecciones están bloqueadas al trabajo del Lead Tech para hoy. Esta inspección no puede comenzar porque no está vinculada a una sesión de lista de verificación de hoy. El Lead Tech tiene que iniciar primero la lista de verificación del trabajo de hoy y enviar un nuevo enlace de inspección.",
+            blockedDriverTitle: "Solo conductores válidos",
+            blockedDriverBody: "Solo un conductor válido puede realizar esta inspección. El conductor nombrado para esta inspección no está en la lista de conductores válidos. El Lead Tech tiene que asignar un conductor válido y enviar un nuevo enlace de inspección.",
             smsSuffixA: " Inspección (se requieren fotos): ",
             smsSuffixB: " Al terminar recibirás un código de confirmación para tu Lead Tech.",
             cSms: "Hola, mi inspección del vehículo está COMPLETA. Conductor: {driver} · Trabajo: {job} · Resultado: {result} · Fotos: {photos} adjuntas a mi Reporte del Conductor · Código de confirmación: {code} · Completado: {time}. Por favor anota el código en la lista para confirmar.",
@@ -3741,6 +3745,8 @@
             errSignName: "Digite seu nome completo para assinar a inspeção.",
             blockedTitle: "Inspeção bloqueada para o trabalho de hoje",
             blockedBody: "As inspeções estão bloqueadas para o trabalho do Lead Tech de hoje. Esta inspeção não pode começar porque não está vinculada a uma sessão de lista de verificação de hoje. O Lead Tech precisa iniciar primeiro a lista de verificação do trabalho de hoje e enviar um novo link de inspeção.",
+            blockedDriverTitle: "Somente motoristas válidos",
+            blockedDriverBody: "Somente um motorista válido pode realizar esta inspeção. O motorista nomeado para esta inspeção não está na lista de motoristas válidos. O Lead Tech precisa atribuir um motorista válido e enviar um novo link de inspeção.",
             smsSuffixA: " Inspeção (fotos necessárias): ",
             smsSuffixB: " Ao terminar, você receberá um código de confirmação para seu Lead Tech.",
             cSms: "Olá, minha inspeção do veículo está COMPLETA. Motorista: {driver} · Trabalho: {job} · Resultado: {result} · Fotos: {photos} anexadas ao meu Relatório do Motorista · Código de confirmação: {code} · Concluída: {time}. Por favor, registre o código na lista para confirmar.",
@@ -4275,12 +4281,52 @@
         var DRIVERS = ["Carlos Levy", "Ever Romero", "Cristian Garcia", "Daniel Segura", "Ovidio Guevara Amaya", "Juan Rodriguez"];
         /* NOT inspection drivers: Nathan Schwaber and Andrew
            Turner are never offered in the inspection-driver
-           dropdowns (Juan, Dec 6, 2026). DRIVER_MATCH_ROSTER is
-           retained only as the set setSlotDriver accepts, so a
-           driver pick saved by an earlier version still restores;
-           it no longer feeds the dropdown options. */
+           dropdowns (Juan, Dec 6, 2026). Under Juan's
+           valid-driver rule (Dec 10, 2026), setSlotDriver no
+           longer accepts those names either — it stores only
+           canonicalDriverName(v), so only the six DRIVERS can
+           become a slot's inspection driver, even from a restored
+           older save. DRIVERS_CREW_ONLY and DRIVER_MATCH_ROSTER
+           stay defined for any other references. */
         var DRIVERS_CREW_ONLY = ["Nathan Schwaber", "Andrew Turner"];
         var DRIVER_MATCH_ROSTER = DRIVERS.concat(DRIVERS_CREW_ONLY);
+        /* Valid-driver name matching (Juan, Dec 10, 2026): only a
+           person on the DRIVERS list may perform a driver
+           inspection — the rule is list membership, not the lead
+           role. Defined here, next to DRIVERS, so both the
+           checklist code and the driver-portal code use the same
+           matching. */
+        function normalizeDriverName(name) {
+          return String(name).trim().replace(/\s+/g, " ").toLowerCase();
+        }
+        function canonicalDriverName(name) {
+          var n = normalizeDriverName(name);
+          if (!n) { return ""; }
+          var i, r;
+          // (a) exact match with a roster entry.
+          for (i = 0; i < DRIVERS.length; i++) {
+            r = normalizeDriverName(DRIVERS[i]);
+            if (n === r) { return DRIVERS[i]; }
+          }
+          // (b) the input is a fuller typed form of a roster name
+          // (e.g. "Ever Romero Cruz" matches "Ever Romero").
+          for (i = 0; i < DRIVERS.length; i++) {
+            r = normalizeDriverName(DRIVERS[i]);
+            if (n.indexOf(r + " ") === 0) { return DRIVERS[i]; }
+          }
+          // (c) the input is a shortened form of a roster name
+          // with at least two words (e.g. "Ovidio Guevara"
+          // matches "Ovidio Guevara Amaya"). A single-word input
+          // never matches here.
+          if (n.split(" ").length >= 2) {
+            for (i = 0; i < DRIVERS.length; i++) {
+              r = normalizeDriverName(DRIVERS[i]);
+              if (r.indexOf(n + " ") === 0) { return DRIVERS[i]; }
+            }
+          }
+          return "";
+        }
+        function isValidDriverName(name) { return canonicalDriverName(name) !== ""; }
         var VEHICLES = ["BKV-6553 — Ford E-350 Passenger", "BKT-5273 — Isuzu NPR", "BKT-4710 — Ford E-350 Box Truck", "BKV-7903 — Chrysler Pacifica"];
         var SLOT_COUNT = 4;
         var vehicleSlots = [];
@@ -4564,7 +4610,7 @@
           renderInspGateMessages();
         }
         function setSlotDriver(i, v, skipSave) {
-          vehicleSlots[i].driver = (DRIVER_MATCH_ROSTER.indexOf(v) >= 0) ? v : "";
+          vehicleSlots[i].driver = canonicalDriverName(v);
           if (i === 0) { syncSlot1Globals(); }
           // Refresh EVERY slot's driver dropdown, not just this
           // one: the cross-slot dedupe in refreshDriverOptionsFor
@@ -10331,12 +10377,31 @@
           }
           var sessionDate = (d.sdate !== undefined && d.sdate !== null && String(d.sdate).trim() !== "") ? String(d.sdate).trim() : ($("f-date") ? $("f-date").value.trim() : "");
           dpSessionDate = sessionDate;
-          if (!job || !String(job).trim() || sessionDate !== todayISO()) {
+          // Valid-driver enforcement (Juan, Dec 10, 2026): only a
+          // driver on the valid driver list (DRIVERS) may perform
+          // an inspection. When a driver IS named — via the link
+          // params or the checklist fallback in `driver` above —
+          // and that name is not a valid driver, the portal shows
+          // the blocked view with the driver message instead of
+          // opening the form, returning at the same early point
+          // as the date lock below (before any summary prefilling,
+          // before recordInspectionStart, before any bridge post).
+          // The driver message wins when BOTH checks fail; the
+          // date lock alone keeps its v34 message. When NO driver
+          // is named, the form opens as before and the submit
+          // guard enforces the list.
+          var namedDriver = driver ? String(driver).trim() : "";
+          var driverBlocked = namedDriver !== "" && !isValidDriverName(namedDriver);
+          if (driverBlocked || !job || !String(job).trim() || sessionDate !== todayISO()) {
             var drvElBlocked = $("dp-driver");
             var drvNameBlocked = driver || (drvElBlocked && drvElBlocked.value ? drvElBlocked.value.trim() : "");
             var dstBlocked = driverSetting(drvNameBlocked);
             var plangBlocked = (d.lang && DP_STRINGS[d.lang]) ? d.lang : (dstBlocked.lang || "en");
             applyPortalLanguage(plangBlocked);
+            if (driverBlocked) {
+              dpSetText("dp-blocked-title", dpStr(plangBlocked, "blockedDriverTitle"));
+              dpSetText("dp-blocked-body", dpStr(plangBlocked, "blockedDriverBody"));
+            }
             var formViewBlocked = $("dp-form-view"), confViewBlocked = $("dp-confirm-view"), blockedView = $("dp-blocked-view");
             if (formViewBlocked) { formViewBlocked.classList.add("hidden"); }
             if (confViewBlocked) { confViewBlocked.classList.add("hidden"); }
@@ -10465,6 +10530,14 @@
             if (!driverEl || driverEl.value.trim() === "") {
               showDpError(dpStr(dpPortalLang || "en", "errNameFirst"));
               if (driverEl) { try { driverEl.focus(); } catch (e) { /* ignore */ } }
+              return;
+            }
+            // Valid-driver enforcement (Juan, Dec 10, 2026): the
+            // name typed in the portal must be on the valid driver
+            // list — this is the enforcement when the link named
+            // no driver and the form opened with an empty field.
+            if (!isValidDriverName(driverEl.value)) {
+              showDpError(dpStr(dpPortalLang || "en", "blockedDriverBody"));
               return;
             }
             if (dpRequiredPhotosTaken() < 3) {
