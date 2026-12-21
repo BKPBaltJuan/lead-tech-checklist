@@ -7381,6 +7381,19 @@
             } catch (e) { /* unreadable save — treat as fresh */ }
           }
           if (earlierSessionStartedToday()) { startGatePassedKeys[key] = true; return true; }
+          // One-day exemption (Juan, Dec 21, 2026): Yasmin Resendez
+          // may start today's checklist at the jobsite. Her first
+          // Fair Lakes start this morning was saved under the wrong
+          // date by the jobs-list autofill bug (fixed in v42), so
+          // neither her progress nor the second-session exemption
+          // can see it, and the warehouse gate would lock her out
+          // at the site. Expires with the date check — Dec 21 only.
+          try {
+            if (todayISO() === "2026-12-21" && typeof getLeadValue === "function" && getLeadValue() === "Yasmin Resendez") {
+              startGatePassedKeys[key] = true;
+              return true;
+            }
+          } catch (e) { /* no exemption — gate stands */ }
           return false;
         }
         function refreshStartGate() {
