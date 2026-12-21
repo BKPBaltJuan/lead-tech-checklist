@@ -6376,7 +6376,12 @@
         // text field when it isn't one of the three.
         var leadParam = params.get("lead");
         if (leadParam !== null && leadParam.trim() !== "") { setLeadValue(leadParam); }
-        prefill("date", "f-date");
+        // ?date= fills the date field only when it is today (Dec 21,
+        // 2026 guard, same rule as the jobs-list autofill): a link
+        // carrying an older date would silently date the checklist
+        // for that day and lock the driver inspection links.
+        var dateParam = params.get("date");
+        if (dateParam !== null && dateParam.trim() === todayISO()) { $("f-date").value = dateParam.trim(); }
         var typeParam = params.get("type");
         if (typeParam) { setType(typeParam.toLowerCase()); }
 
@@ -7642,7 +7647,14 @@
           else { setCustomerValue(first.customer); }
           if (first.type) { setType(first.type); }
           if (rows.length === 1) {
-            if (first.date) { $("f-date").value = first.date; }
+            // Date guard (Dec 21, 2026): a jobs-list row date may be
+            // the day the job was first listed, not today (e.g. Fair
+            // Lakes, listed Dec 5, worked Dec 21). The date field is
+            // read-only and every driver inspection link inherits it,
+            // so a stale row date locked drivers out of the portal.
+            // Only a row date that IS today may fill the field; the
+            // field otherwise keeps the today default set at load.
+            if (first.date && first.date === todayISO()) { $("f-date").value = first.date; }
             if (first.lead) { setLeadValue(first.lead); }
           }
           saveState();
@@ -8491,7 +8503,10 @@
           var resetLeadParam = params.get("lead");
           if (resetLeadParam !== null && resetLeadParam.trim() !== "") { setLeadValue(resetLeadParam); }
           else { setLeadValue(""); }
-          prefill("date", "f-date");
+          // Same Dec 21, 2026 date guard as at load: ?date= applies
+          // only when it is today.
+          var resetDateParam = params.get("date");
+          if (resetDateParam !== null && resetDateParam.trim() === todayISO()) { $("f-date").value = resetDateParam.trim(); }
           syncCallHref();
           setType(typeParam ? typeParam.toLowerCase() : "packout");
           allBoxes().forEach(function (b) { b.checked = false; });
